@@ -3,8 +3,8 @@ backend:
   name: github
   repo: ankhaiar/MiftahAlBahr
   branch: main
-  # Uncomment after deploying a trusted OAuth provider:
-  # base_url: https://YOUR-TRUSTED-OAUTH-SERVICE.example
+  base_url: https://miftah-cms-auth.anissekhaiar.workers.dev
+  auth_endpoint: /auth
 media_folder: "uploads"
 public_folder: "/MiftahAlBahr/uploads"
 locale: fr
