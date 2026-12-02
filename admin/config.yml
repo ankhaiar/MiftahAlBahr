@@ -1,0 +1,62 @@
+# GitHub OAuth requires a trusted external OAuth server. See CMS_SETUP.md.
+backend:
+  name: github
+  repo: ankhaiar/MiftahAlBahr
+  branch: main
+  # Uncomment after deploying a trusted OAuth provider:
+  # base_url: https://YOUR-TRUSTED-OAUTH-SERVICE.example
+media_folder: "uploads"
+public_folder: "/MiftahAlBahr/uploads"
+locale: fr
+collections:
+  - name: "community"
+    label: "Community website"
+    files:
+      - name: "homepage"
+        label: "Homepage sections and news"
+        file: "site/content.json"
+        format: "json"
+        fields:
+          - label: "Sections"
+            name: "sections"
+            widget: "list"
+            summary: "{{fields.id}}"
+            fields:
+              - {label: "Identifier (unique)", name: "id", widget: "string"}
+              - {label: "Destination URL", name: "url", widget: "string"}
+              - {label: "Image", name: "image", widget: "image"}
+              - {label: "Visible", name: "visible", widget: "boolean", default: true, required: false}
+              - label: "Title"
+                name: "title"
+                widget: "object"
+                fields:
+                  - {label: "Français", name: "fr", widget: "string"}
+                  - {label: "العربية", name: "ar", widget: "string"}
+                  - {label: "English", name: "en", widget: "string"}
+              - label: "Description"
+                name: "description"
+                widget: "object"
+                fields:
+                  - {label: "Français", name: "fr", widget: "text"}
+                  - {label: "العربية", name: "ar", widget: "text"}
+                  - {label: "English", name: "en", widget: "text"}
+          - label: "Community news"
+            name: "news"
+            widget: "list"
+            required: false
+            fields:
+              - {label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD"}
+              - label: "Title"
+                name: "title"
+                widget: "object"
+                fields:
+                  - {label: "Français", name: "fr", widget: "string"}
+                  - {label: "العربية", name: "ar", widget: "string"}
+                  - {label: "English", name: "en", widget: "string"}
+              - label: "Body"
+                name: "body"
+                widget: "object"
+                fields:
+                  - {label: "Français", name: "fr", widget: "text"}
+                  - {label: "العربية", name: "ar", widget: "text"}
+                  - {label: "English", name: "en", widget: "text"}
