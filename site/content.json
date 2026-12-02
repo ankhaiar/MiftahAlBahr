@@ -1,0 +1,65 @@
+{
+  "sections": [
+    {
+      "id": "reports",
+      "url": "index.html",
+      "image": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1000",
+      "title": {
+        "fr": "Rapports",
+        "ar": "التقارير",
+        "en": "Reports"
+      },
+      "description": {
+        "fr": "Suivi des travaux et tableaux de bord.",
+        "ar": "تتبع الأشغال ولوحات المعلومات.",
+        "en": "Works updates and dashboards."
+      }
+    },
+    {
+      "id": "gallery",
+      "url": "gallery.html",
+      "image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1000",
+      "title": {
+        "fr": "Galerie",
+        "ar": "معرض الصور",
+        "en": "Gallery"
+      },
+      "description": {
+        "fr": "Photos et activités de la résidence.",
+        "ar": "صور وأنشطة الإقامة.",
+        "en": "Community photos and activities."
+      }
+    },
+    {
+      "id": "organization",
+      "url": "organization.html",
+      "image": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1000",
+      "title": {
+        "fr": "Organisation",
+        "ar": "تنظيم الساكنة",
+        "en": "Community organization"
+      },
+      "description": {
+        "fr": "Comités, rôles et initiatives.",
+        "ar": "اللجان والمسؤوليات والمبادرات.",
+        "en": "Committees, roles and initiatives."
+      }
+    },
+    {
+      "id": "info",
+      "url": "info.html",
+      "image": "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1000",
+      "title": {
+        "fr": "Informations diverses",
+        "ar": "معلومات متنوعة",
+        "en": "Other information"
+      },
+      "description": {
+        "fr": "Annonces et informations utiles.",
+        "ar": "إعلانات ومعلومات مفيدة.",
+        "en": "Announcements and useful information."
+      }
+    }
+  ],
+  "news": []
+}
