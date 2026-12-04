@@ -24,9 +24,13 @@ export default {async fetch(req,env){
   if(name.length<3||name.length>120||building.length<1||building.length>80||apartment.length<1||apartment.length>40||motivation.length>500||!["legal","fence","quality"].includes(committee)||b.consent!==true)return reply({error:"Invalid fields"},400,origin);
   if(!(await captcha(b.turnstile_token,env,req)))return reply({error:"Verification failed"},403,origin);
   const normalized=name.normalize("NFKC").replace(/\s+/g," ").trim().toLocaleLowerCase();
+  const normalizedBuilding=building.normalize("NFKC").trim().toLowerCase();
+  const normalizedApartment=apartment.normalize("NFKC").trim().toLowerCase();
+  const existing=await env.DB.prepare("SELECT id FROM candidates WHERE status IN ('pending','approved') AND lower(trim(building))=? AND lower(trim(apartment))=? LIMIT 1").bind(normalizedBuilding,normalizedApartment).first();
+  if(existing)return reply({code:"ALREADY_REGISTERED",error:"This apartment is already registered."},409,origin);
   const id=crypto.randomUUID();
-  const result=await env.DB.prepare("INSERT INTO candidates(id,commission_id,full_name,display_name,building,apartment,motivation,source,status) SELECT ?,?,?,?,?,?,?,'volunteer','approved' WHERE NOT EXISTS (SELECT 1 FROM candidates WHERE commission_id=? AND status IN ('pending','approved') AND lower(trim(full_name))=?)")
-   .bind(id,committee,name,name,building,apartment,motivation,committee,normalized).run();
+  let result;try{result=await env.DB.prepare("INSERT INTO candidates(id,commission_id,full_name,display_name,building,apartment,motivation,source,status) SELECT ?,?,?,?,?,?,?,'volunteer','approved' WHERE NOT EXISTS (SELECT 1 FROM candidates WHERE commission_id=? AND status IN ('pending','approved') AND lower(trim(full_name))=?)")
+   .bind(id,committee,name,name,building,apartment,motivation,committee,normalized).run()}catch(error){if(String(error.message||'').includes('APARTMENT_ALREADY_REGISTERED'))return reply({code:'ALREADY_REGISTERED',error:'This apartment is already registered.'},409,origin);throw error}
   if(!result.meta?.changes)return reply({code:"ALREADY_REGISTERED",error:"This candidate is already registered in this committee."},409,origin);
   return reply({status:"approved",message:"Candidate registered and published"},201,origin)
  }
