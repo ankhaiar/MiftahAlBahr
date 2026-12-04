@@ -50,11 +50,9 @@ ar:{title:"ورقة التصويت",intro:"اختاروا حتى 4 مرشحين 
 dar:{title:"ورقة التصويت ديالي",intro:"اختار حتى لـ 4 مرشحين فكل لجنة. التصويت غادي يتسجل من بعد التأكيد.",warning:"التصويت الحقيقي خاصو التحقق من الناخبين. دابا ما غادي يتسجل حتى صوت.",submit:"نأكد التصويت",empty:"ما كاين حتى مرشح",chosen:"المختارين"}
 };
 function formatCandidate(candidate){
- const original=String(candidate.display_name||'').trim();
- const knownArabic={'ghizlane':'غزلان','mohamed':'محمد','abdellatif':'عبد اللطيف','fahd':'فهد'};
- const ar=['ar','dar'].includes(lang);
- const name=ar?(String(candidate.display_name_ar||'').trim()||knownArabic[original.toLocaleLowerCase()]||original):original;
- const building=String(candidate.building||'').trim(),apartment=String(candidate.apartment||'').trim();
+ const name=String(candidate.display_name||'').trim();
+ const building=String(candidate.building||'').trim();
+ const apartment=String(candidate.apartment||'').trim();
  const prefixes=lang==='ar'?['عمارة ','شقة ']:lang==='dar'?['العمارة ','الشقة ']:lang==='en'?['Bldg. ','Apt. ']:['Imm. ','Apt. '];
  return [name,building?prefixes[0]+building:'',apartment?prefixes[1]+apartment:''].filter(Boolean).join(' ¤ ');
 }
