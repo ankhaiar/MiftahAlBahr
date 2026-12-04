@@ -22,7 +22,7 @@ export default {async fetch(req,env){
  try{
  if(req.method==="GET"&&u.pathname==="/health"){await env.DB.prepare("SELECT 1").first();return reply({status:"ok",database:"connected"},200,origin)}
  if(req.method==="GET"&&u.pathname==="/api/commissions"){const r=await env.DB.prepare("SELECT id,label_fr,label_en,label_ar,seats FROM commissions ORDER BY id").all();return reply({commissions:r.results},200,origin)}
- if(req.method==="GET"&&u.pathname==="/api/candidates"){const r=await env.DB.prepare("SELECT id,commission_id,display_name,building,apartment FROM candidates WHERE status='approved' ORDER BY created_at").all();return reply({candidates:r.results},200,origin)}
+ if(req.method==="GET"&&u.pathname==="/api/candidates"){const r=await env.DB.prepare("SELECT id,commission_id,display_name,display_name_ar,building,apartment FROM candidates WHERE status='approved' ORDER BY created_at").all();return reply({candidates:r.results},200,origin)}
  if(req.method==="POST"&&u.pathname==="/api/applications"){
   if(origin!==ORIGIN)return reply({error:"Forbidden origin"},403,origin);
   if(!env.TURNSTILE_SECRET)return reply({error:"Submissions disabled"},503,origin);
