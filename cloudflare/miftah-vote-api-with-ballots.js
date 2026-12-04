@@ -56,6 +56,7 @@ export default {async fetch(req,env){
   const selected=Object.entries(b.choices).filter(([_,ids])=>Array.isArray(ids)&&ids.length>0);
   if(!selected.length||selected.length>3||Object.keys(b.choices).some(k=>!["legal","fence","quality"].includes(k)))return reply({error:"Select at least one committee"},400,origin);
   if(selected.some(([_,ids])=>ids.length>4||new Set(ids).size!==ids.length||ids.some(x=>typeof x!=="string"||x.length>100)))return reply({error:"Up to four different candidates per committee"},400,origin);
+  if(b.named_vote_consent!==true)return reply({error:"You must accept that the administrator can see your identity and candidate choices."},400,origin);
   if(!(await captcha(b.turnstile_token,env,req)))return reply({error:"Verification failed"},403,origin);
   const voterId=await voterIdentity(env,building,apartment);
   const existing=await env.DB.prepare("SELECT commission_id FROM ballots WHERE voter_id=?").bind(voterId).all();
@@ -67,6 +68,7 @@ export default {async fetch(req,env){
   if(selected.some(([committee,arr])=>arr.some(id=>allowed.get(id)!==committee)))return reply({error:"Candidate selection is no longer valid"},409,origin);
   const statements=[];
   statements.push(env.DB.prepare("INSERT OR IGNORE INTO voters(id,owner_reference_hash,eligibility_status) VALUES(?,?,'pending')").bind(voterId,voterId));
+  statements.push(env.DB.prepare("INSERT OR IGNORE INTO voter_identity(voter_id,full_name,building,apartment) VALUES(?,?,?,?)").bind(voterId,name,building,apartment));
   for(const [committee,arr] of selected){
    const ballotId=crypto.randomUUID();
    statements.push(env.DB.prepare("INSERT INTO ballots(id,voter_id,commission_id) VALUES(?,?,?)").bind(ballotId,voterId,committee));
