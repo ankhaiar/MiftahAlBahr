@@ -89,7 +89,7 @@ document.getElementById('candidateBack').addEventListener('click',()=>showFlow('
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',renderFlowLabels));
 showFlow('home');
 </script><script>
-const liveVotingEnabled=false; // Enable only after deploying and testing the vote API and integrity rules.
+const liveVotingEnabled=true; // Vote submission enabled by site owner; ballots remain provisional without identity verification.
 const voteFeedback={
 fr:{success:"Bulletin enregistré provisoirement. L'identité de l'électeur reste à vérifier.",duplicate:"Ce logement a déjà voté dans au moins une des commissions sélectionnées.",missing:"Saisissez votre nom, immeuble et appartement, puis sélectionnez au moins un candidat.",error:"Le vote n'a pas été enregistré. Réessayez plus tard.",ready:"Confirmer mon vote"},
 en:{success:"Ballot recorded provisionally. Voter identity is not verified.",duplicate:"This home has already voted in at least one selected committee.",missing:"Enter your name, building and apartment and select at least one candidate.",error:"Vote not recorded. Try again later.",ready:"Submit my vote"},
@@ -97,7 +97,7 @@ ar:{success:"تم تسجيل التصويت مؤقتاً، ولم يتم الت�
 dar:{success:"تسجل التصويت مؤقتاً، والهوية مازال ما تحققناش منها.",duplicate:"هاد السكن سبق ليه صوت فشي لجنة مختارة.",missing:"دخل الاسم والعمارة والشقة واختار مرشح واحد على الأقل.",error:"التصويت ما تسجلش. عاود من بعد.",ready:"صيفط التصويت"}
 };
 const submitVoteButton=document.getElementById('submitBallot');
-function voteButtonText(){if(liveVotingEnabled){submitVoteButton.disabled=false;submitVoteButton.textContent=voteFeedback[lang].ready}}
+function voteButtonText(){submitVoteButton.disabled=!liveVotingEnabled;if(liveVotingEnabled)submitVoteButton.textContent=voteFeedback[lang].ready}
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',voteButtonText));voteButtonText();
 submitVoteButton.addEventListener('click',async()=>{
  if(!liveVotingEnabled)return;
