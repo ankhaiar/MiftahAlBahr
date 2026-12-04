@@ -49,7 +49,15 @@ en:{title:"My ballot",intro:"Select up to 4 candidates per committee. Your vote 
 ar:{title:"ورقة التصويت",intro:"اختاروا حتى 4 مرشحين في كل لجنة. سيتم تسجيل التصويت بعد التأكيد.",warning:"التصويت الفعلي يتطلب التحقق من الناخبين. لن يتم إرسال أي صوت الآن.",submit:"تأكيد التصويت",empty:"لا يوجد مرشحون",chosen:"المختارون"},
 dar:{title:"ورقة التصويت ديالي",intro:"اختار حتى لـ 4 مرشحين فكل لجنة. التصويت غادي يتسجل من بعد التأكيد.",warning:"التصويت الحقيقي خاصو التحقق من الناخبين. دابا ما غادي يتسجل حتى صوت.",submit:"نأكد التصويت",empty:"ما كاين حتى مرشح",chosen:"المختارين"}
 };
-function formatCandidate(candidate){const name=String(candidate.display_name||'').trim();const building=String(candidate.building||'').trim();const apartment=String(candidate.apartment||'').trim();return [name,building?'Imm. '+building:'',apartment?'Apt. '+apartment:''].filter(Boolean).join(' ¤ ')}
+function formatCandidate(candidate){
+ const original=String(candidate.display_name||'').trim();
+ const knownArabic={'ghizlane':'غزلان','mohamed':'محمد','abdellatif':'عبد اللطيف','fahd':'فهد'};
+ const ar=['ar','dar'].includes(lang);
+ const name=ar?(String(candidate.display_name_ar||'').trim()||knownArabic[original.toLocaleLowerCase()]||original):original;
+ const building=String(candidate.building||'').trim(),apartment=String(candidate.apartment||'').trim();
+ const prefixes=lang==='ar'?['عمارة ','شقة ']:lang==='dar'?['العمارة ','الشقة ']:lang==='en'?['Bldg. ','Apt. ']:['Imm. ','Apt. '];
+ return [name,building?prefixes[0]+building:'',apartment?prefixes[1]+apartment:''].filter(Boolean).join(' ¤ ');
+}
 const ballotSelections={legal:new Set(),fence:new Set(),quality:new Set()};
 function renderBallot(){
  const t=ballotLabels[lang],area=document.getElementById('ballotCommittees');
