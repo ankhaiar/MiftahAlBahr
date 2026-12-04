@@ -48,7 +48,7 @@ export default {async fetch(req,env){
   if(req.method==='GET'&&path==='/api/auth/session')return json({username:s.username,csrf:await csrfFor(s)});
   if(req.method==='POST'&&!(await validCsrf(req,s)))return json({error:'CSRF verification failed'},403);
   if(req.method==='POST'&&path==='/api/auth/logout'){await env.DB.prepare('DELETE FROM admin_sessions WHERE token_hash=?').bind(await hash(s.token)).run();return json({status:'ok'},200,{'set-cookie':cookie('',0)})}
-  if(req.method==='GET'&&path==='/api/admin/applications'){const r=await env.DB.prepare('SELECT id,commission_id,full_name,building,apartment,motivation,source,status,created_at FROM candidates ORDER BY created_at DESC LIMIT 500').all();return json({applications:r.results})}
+  if(req.method==='GET'&&path==='/api/admin/applications'){const r=await env.DB.prepare('SELECT id,commission_id,full_name,building,apartment,motivation,source,status,created_at FROM candidates WHERE status IN ('approved','pending') ORDER BY created_at DESC LIMIT 500').all();return json({applications:r.results})}
   const remove=path.match(/^\/api\/admin\/applications\/([0-9a-f-]{36})\/remove$/);
   if(remove&&req.method==='POST'){
    const result=await env.DB.prepare("UPDATE candidates SET status='withdrawn',reviewed_at=CURRENT_TIMESTAMP,reviewed_by=? WHERE id=? AND status IN ('approved','pending')").bind(s.username,remove[1]).run();
