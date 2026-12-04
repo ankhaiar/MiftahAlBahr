@@ -76,7 +76,7 @@ export default {async fetch(req,env){
    const candidates=await env.DB.prepare("SELECT id,commission_id,display_name FROM candidates WHERE status='approved'").all();
    return json({ready:true,eligible_voters:eligible?.n||0,participants:participation?.n||0,total_ballots:participation?.ballots||0,commissions:commissions.results.map(c=>({id:c.id,label_fr:c.label_fr,seats:c.seats,candidates:candidates.results.filter(x=>x.commission_id===c.id).map(x=>({id:x.id,name:x.display_name,votes:byId.get(x.id)||0})).sort((a,b)=>b.votes-a.votes||a.name.localeCompare(b.name))}))});
   }
-  if(req.method==='GET'&&path==='/api/admin/applications'){const r=await env.DB.prepare('SELECT id,commission_id,full_name,building,apartment,motivation,source,status,created_at FROM candidates WHERE status IN ('approved','pending') ORDER BY created_at DESC LIMIT 500').all();return json({applications:r.results})}
+  if(req.method==='GET'&&path==='/api/admin/applications'){const r=await env.DB.prepare(`SELECT id,commission_id,full_name,building,apartment,motivation,source,status,created_at FROM candidates WHERE status IN ('approved','pending') ORDER BY created_at DESC LIMIT 500`).all();return json({applications:r.results})}
   const remove=path.match(/^\/api\/admin\/applications\/([0-9a-f-]{36})\/remove$/);
   if(remove&&req.method==='POST'){
    const result=await env.DB.prepare("UPDATE candidates SET status='withdrawn',reviewed_at=CURRENT_TIMESTAMP,reviewed_by=? WHERE id=? AND status IN ('approved','pending')").bind(s.username,remove[1]).run();
