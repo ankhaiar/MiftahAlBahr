@@ -83,7 +83,7 @@ export default {async fetch(req,env){
    const counts=await env.DB.prepare("SELECT bc.candidate_id,COUNT(*) AS votes FROM ballot_choices bc JOIN ballots b ON b.id=bc.ballot_id JOIN candidates c ON c.id=bc.candidate_id AND c.commission_id=b.commission_id GROUP BY bc.candidate_id").all();
    const byId=new Map(counts.results.map(x=>[x.candidate_id,x.votes]));
    const commissions=await env.DB.prepare("SELECT id,label_fr,seats FROM commissions ORDER BY id").all();
-   const candidates=await env.DB.prepare("SELECT id,commission_id,display_name FROM candidates WHERE status='approved'").all();
+   const candidates=await env.DB.prepare("SELECT id,commission_id,display_name,building,apartment FROM candidates WHERE status='approved'").all();
    return json({ready:true,eligible_voters:eligible?.n||0,participants:participation?.n||0,total_ballots:participation?.ballots||0,commissions:commissions.results.map(c=>({id:c.id,label_fr:c.label_fr,seats:c.seats,candidates:candidates.results.filter(x=>x.commission_id===c.id).map(x=>({id:x.id,name:x.display_name,building:x.building,apartment:x.apartment,votes:byId.get(x.id)||0})).sort((a,b)=>b.votes-a.votes||a.name.localeCompare(b.name))}))});
   }
   if(req.method==='GET'&&path==='/api/admin/applications'){const r=await env.DB.prepare(`SELECT id,commission_id,full_name,building,apartment,motivation,source,status,created_at FROM candidates WHERE status IN ('approved','pending') ORDER BY created_at DESC LIMIT 500`).all();return json({applications:r.results})}
