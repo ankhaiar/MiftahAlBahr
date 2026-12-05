@@ -42,6 +42,22 @@ export default {async fetch(request,env){
  try{
   if(url.pathname==="/health"&&request.method==="GET"){await env.DB.prepare("SELECT 1 AS connected").first();return respond({status:"ok",database:"connected"},200,origin)}
   if(url.pathname==="/api/commissions"&&request.method==="GET"){const x=await env.DB.prepare("SELECT id,label_fr,label_en,label_ar,seats FROM commissions ORDER BY id").all();return respond({commissions:x.results},200,origin)}
+  if(url.pathname==="/api/results"&&request.method==="GET"){
+   const [ballots,choices,candidates]=await Promise.all([
+    env.DB.prepare("SELECT commission_id,COUNT(*) AS total FROM ballots GROUP BY commission_id").all(),
+    env.DB.prepare("SELECT b.commission_id,bc.candidate_id,COUNT(*) AS votes FROM ballot_choices bc JOIN ballots b ON b.id=bc.ballot_id GROUP BY b.commission_id,bc.candidate_id").all(),
+    env.DB.prepare("SELECT id,commission_id,display_name FROM candidates WHERE status='approved' ORDER BY created_at ASC").all()
+   ]);
+   const totals=new Map(ballots.results.map(r=>[r.commission_id,Number(r.total)]));
+   const counts=new Map(choices.results.map(r=>[r.commission_id+":"+r.candidate_id,Number(r.votes)]));
+   const results=["legal","fence","quality"].map(id=>({
+    commission_id:id,ballots:totals.get(id)||0,
+    candidates:candidates.results.filter(c=>c.commission_id===id).map(c=>({
+     id:c.id,name:c.display_name,votes:counts.get(id+":"+c.id)||0
+    })).sort((a,b)=>b.votes-a.votes||a.name.localeCompare(b.name))
+   }));
+   return respond({results,updated_at:new Date().toISOString()},200,origin);
+  }
   if(url.pathname==="/api/candidates"&&request.method==="GET"){const x=await env.DB.prepare("SELECT id,commission_id,display_name FROM candidates WHERE status='approved' ORDER BY created_at ASC").all();return respond({candidates:x.results},200,origin)}
   if(url.pathname==="/api/applications"&&request.method==="POST"){
    if(origin!==ORIGIN)return respond({error:"Forbidden origin"},403,origin);
