@@ -88,7 +88,7 @@ ar:{back:"العودة للرئيسية ←",name:"الاسم الكامل",buil
 dar:{back:"رجع للرئيسية ←",name:"الاسم الكامل",building:"العمارة",apartment:"الشقة"}
 };
 function renderFlowLabels(){const t=flowLabels[lang];document.getElementById('voteBack').textContent=t.back;document.getElementById('candidateBack').textContent=t.back;document.getElementById('voterNameLabel').textContent=t.name;document.getElementById('voterBuildingLabel').textContent=t.building;document.getElementById('voterApartmentLabel').textContent=t.apartment}
-function showFlow(view){document.body.dataset.view=view;document.getElementById('ballotArea').hidden=view!=='vote';if(view==='vote'){renderBallot();document.getElementById('submitBallot').disabled=false;}renderFlowLabels();window.scrollTo({top:0,behavior:'smooth'})}
+function showFlow(view){document.body.dataset.view=view;document.getElementById('ballotArea').hidden=view!=='vote';if(view==='vote'){renderBallot();document.getElementById('submitBallot').disabled=!liveVotingEnabled;}renderFlowLabels();window.scrollTo({top:0,behavior:'smooth'})}
 document.getElementById('voteChoiceButton').addEventListener('click',()=>showFlow('vote'));
 document.getElementById('candidateChoiceButton').addEventListener('click',()=>showFlow('candidate'));
 document.getElementById('voteBack').addEventListener('click',()=>showFlow('home'));
@@ -96,7 +96,7 @@ document.getElementById('candidateBack').addEventListener('click',()=>showFlow('
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',renderFlowLabels));
 showFlow('home');
 </script><script>
-const liveVotingEnabled=true; // Vote submission enabled by site owner; ballots remain provisional without identity verification.
+const liveVotingEnabled=false; // Vote submission enabled by site owner; ballots remain provisional without identity verification.
 const voteFeedback={
 fr:{success:"Votre vote a été enregistré avec succès. Merci pour votre participation !",duplicate:"Ce logement a déjà voté dans au moins une des commissions sélectionnées.",missing:"Saisissez votre nom, immeuble et appartement, puis sélectionnez au moins un candidat.",error:"Le vote n'a pas été enregistré. Réessayez plus tard.",ready:"Confirmer mon vote"},
 en:{success:"Your vote has been recorded successfully. Thank you for participating!",duplicate:"This home has already voted in at least one selected committee.",missing:"Enter your name, building and apartment and select at least one candidate.",error:"Vote not recorded. Try again later.",ready:"Submit my vote"},
