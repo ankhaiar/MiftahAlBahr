@@ -59,6 +59,21 @@
         "ar": "إعلانات ومعلومات مفيدة.",
         "en": "Announcements and useful information."
       }
+    },
+    {
+      "id": "vote",
+      "url": "vote.html",
+      "image": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1000",
+      "title": {
+        "fr": "Vote et candidatures",
+        "ar": "التصويت والترشيحات",
+        "en": "Voting and applications"
+      },
+      "description": {
+        "fr": "Consultez les candidats et participez aux commissions.",
+        "ar": "اطلعوا على المرشحين وشاركوا في اللجان.",
+        "en": "View candidates and join the committees."
+      }
     }
   ],
   "news": []
