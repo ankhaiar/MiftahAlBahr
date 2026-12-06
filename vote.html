@@ -252,7 +252,7 @@ renderHomeCandidates();
    for(const candidate of group.candidates){
     const row=document.createElement("div");row.className="live-results-person";
     const top=document.createElement("div");top.className="live-results-person-top";
-    const name=document.createElement("span");name.textContent=candidate.name;
+    const name=document.createElement("span");name.textContent=formatCandidate({display_name:candidate.name,building:candidate.building||approvedCandidates.find(c=>c.id===candidate.id)?.building||"",apartment:candidate.apartment||approvedCandidates.find(c=>c.id===candidate.id)?.apartment||""});
     const score=document.createElement("strong");const pct=group.ballots?Math.round(candidate.votes/group.ballots*100):0;
     score.textContent=candidate.votes+" "+t.votes+" · "+pct+"%";top.append(name,score);
     const track=document.createElement("div");track.className="live-results-track";
