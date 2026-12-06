@@ -26,10 +26,10 @@ export default {async fetch(req,env){
   const [bs,cs,ns]=await Promise.all([
    env.DB.prepare("SELECT commission_id,COUNT(*) AS total FROM ballots GROUP BY commission_id").all(),
    env.DB.prepare("SELECT b.commission_id,bc.candidate_id,COUNT(*) AS votes FROM ballot_choices bc JOIN ballots b ON b.id=bc.ballot_id GROUP BY b.commission_id,bc.candidate_id").all(),
-   env.DB.prepare("SELECT id,commission_id,display_name,display_name_ar FROM candidates WHERE status='approved' ORDER BY created_at").all()
+   env.DB.prepare("SELECT id,commission_id,display_name,display_name_ar,building,apartment FROM candidates WHERE status='approved' ORDER BY created_at").all()
   ]);
   const totals=new Map(bs.results.map(x=>[x.commission_id,Number(x.total)])),votes=new Map(cs.results.map(x=>[x.commission_id+":"+x.candidate_id,Number(x.votes)]));
-  return reply({results:["legal","fence","quality"].map(id=>({commission_id:id,ballots:totals.get(id)||0,candidates:ns.results.filter(c=>c.commission_id===id).map(c=>({id:c.id,name:c.display_name,name_ar:c.display_name_ar||null,votes:votes.get(id+":"+c.id)||0})).sort((a,b)=>b.votes-a.votes||a.name.localeCompare(b.name))})),provisional:true,updated_at:new Date().toISOString()},200,origin);
+  return reply({results:["legal","fence","quality"].map(id=>({commission_id:id,ballots:totals.get(id)||0,candidates:ns.results.filter(c=>c.commission_id===id).map(c=>({id:c.id,name:c.display_name,name_ar:c.display_name_ar||null,building:c.building||"",apartment:c.apartment||"",votes:votes.get(id+":"+c.id)||0})).sort((a,b)=>b.votes-a.votes||a.name.localeCompare(b.name))})),provisional:true,updated_at:new Date().toISOString()},200,origin);
  }
  if(req.method==="GET"&&u.pathname==="/api/commissions"){const r=await env.DB.prepare("SELECT id,label_fr,label_en,label_ar,seats FROM commissions ORDER BY id").all();return reply({commissions:r.results},200,origin)}
  if(req.method==="GET"&&u.pathname==="/api/candidates"){const r=await env.DB.prepare("SELECT id,commission_id,display_name,display_name_ar,building,apartment FROM candidates WHERE status='approved' ORDER BY created_at").all();return reply({candidates:r.results},200,origin)}
