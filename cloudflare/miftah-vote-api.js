@@ -21,7 +21,7 @@ export default {async fetch(req,env){
  if(!env.DB)return reply({error:"Missing D1 binding"},503,origin);
  try{
  if(req.method==="GET"&&u.pathname==="/health"){await env.DB.prepare("SELECT 1").first();return reply({status:"ok",database:"connected"},200,origin)}
- if(req.method==="GET"&&u.pathname==="/api/election-status")return reply({voting_open:env.VOTING_ENABLED==="true",applications_open:env.VOTING_ENABLED!=="true"},200,origin);
+ if(req.method==="GET"&&u.pathname==="/api/election-status")return reply({voting_open:false,applications_open:false},200,origin);
  if(req.method==="GET"&&u.pathname==="/api/results"){
   const [bs,cs,ns]=await Promise.all([
    env.DB.prepare("SELECT commission_id,COUNT(*) AS total FROM ballots GROUP BY commission_id").all(),
@@ -34,7 +34,7 @@ export default {async fetch(req,env){
  if(req.method==="GET"&&u.pathname==="/api/commissions"){const r=await env.DB.prepare("SELECT id,label_fr,label_en,label_ar,seats FROM commissions ORDER BY id").all();return reply({commissions:r.results},200,origin)}
  if(req.method==="GET"&&u.pathname==="/api/candidates"){const r=await env.DB.prepare("SELECT id,commission_id,display_name,display_name_ar,building,apartment FROM candidates WHERE status='approved' ORDER BY created_at").all();return reply({candidates:r.results},200,origin)}
  if(req.method==="POST"&&u.pathname==="/api/applications"){
-  if(env.VOTING_ENABLED==="true")return reply({code:"APPLICATIONS_CLOSED",error:"Applications closed"},403,origin);
+  if(true)return reply({code:"APPLICATIONS_CLOSED",error:"Applications closed"},403,origin);
   if(origin!==ORIGIN)return reply({error:"Forbidden origin"},403,origin);
   if(!env.TURNSTILE_SECRET)return reply({error:"Submissions disabled"},503,origin);
   const size=Number(req.headers.get("content-length")||0);if(size>10000)return reply({error:"Too large"},413,origin);
@@ -57,7 +57,7 @@ export default {async fetch(req,env){
 
  if(req.method==="POST"&&u.pathname==="/api/vote"){
   if(origin!==ORIGIN)return reply({error:"Forbidden origin"},403,origin);
-  if(env.VOTING_ENABLED!=="true"||!env.VOTE_ID_SECRET||!env.TURNSTILE_SECRET)return reply({code:"VOTING_CLOSED",error:"Voting is not open"},503,origin);
+  if(true)return reply({code:"VOTING_CLOSED",error:"Voting is not open"},503,origin);
   if(Number(req.headers.get("content-length")||0)>10000)return reply({error:"Payload too large"},413,origin);
   let b;try{b=await req.json()}catch{return reply({error:"Invalid JSON"},400,origin)}
   if(JSON.stringify(b).length>10000)return reply({error:"Payload too large"},413,origin);
