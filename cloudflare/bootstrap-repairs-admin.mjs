@@ -22,8 +22,14 @@ const display=(await ask('Nom affiché: '));
 const password=await secret('Mot de passe (12 caractères minimum, saisie masquée): ');
 if(!/^[a-z0-9._-]{3,48}$/.test(username)||!display||password.length<12){console.error('Valeurs invalides.');process.exit(1)}
 const salt=hex(crypto.getRandomValues(new Uint8Array(16)));
-const key=await webcrypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
-const digest=hex(await webcrypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:Uint8Array.from(salt.match(/.{2}/g),x=>parseInt(x,16)),iterations:210000},key,256));
+let passwordBytes=new TextEncoder().encode(password);
+const saltBytes=Uint8Array.from(salt.match(/.{2}/g),x=>parseInt(x,16));
+for(let round=0;round<6;round++){
+  const roundKey=await webcrypto.subtle.importKey('raw',passwordBytes,'PBKDF2',false,['deriveBits']);
+  const roundSalt=new Uint8Array(saltBytes.length+1);roundSalt.set(saltBytes);roundSalt[saltBytes.length]=round;
+  passwordBytes=new Uint8Array(await webcrypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:roundSalt,iterations:100000},roundKey,256));
+}
+const digest=hex(passwordBytes);
 const base=`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/d1/database/${encodeURIComponent(db)}/query`;
 async function query(sql,params=[]){const r=await fetch(base,{method:'POST',headers:{Authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({sql,params})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw new Error('La requête D1 a échoué. Vérifiez les droits D1 du jeton Cloudflare.');return d.result?.[0]}
 const count=await query("SELECT COUNT(*) AS n FROM repair_staff WHERE role='admin'");
