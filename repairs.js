@@ -64,6 +64,9 @@
   messages.fr.emptyAccounts = 'Aucun compte créé.';
   messages.en.emptyAccounts = 'No accounts created yet.';
   messages.ar.emptyAccounts = 'لم يتم إنشاء أي حساب بعد.';
+  messages.fr.saveUpdate = 'Publier la mise à jour';
+  messages.en.saveUpdate = 'Publish update';
+  messages.ar.saveUpdate = 'نشر التحديث';
 
   function t(key, values = {}) {
     let text = messages[state.lang]?.[key] || messages.fr[key] || key;
@@ -303,12 +306,50 @@
     });
   }
 
+  function revokePrivatePhotoUrls(root = $('ticketDetail')) {
+    root.querySelectorAll('[data-object-url]').forEach(image => {
+      URL.revokeObjectURL(image.dataset.objectUrl);
+      delete image.dataset.objectUrl;
+    });
+  }
+  async function loadPrivatePhotos(root = $('ticketDetail')) {
+    const ticketId = state.openTicketId;
+    const images = [...root.querySelectorAll('img[data-photo-url]')];
+    await Promise.all(images.map(async image => {
+      try {
+        const response = await fetch(API + image.dataset.photoUrl, {
+          headers: {Authorization:`Bearer ${state.token}`},
+          cache: 'no-store'
+        });
+        if (!response.ok) throw new Error('Photo unavailable');
+        const blob = await response.blob();
+        if (!blob.type.startsWith('image/')) throw new Error('Invalid photo response');
+        const objectUrl = URL.createObjectURL(blob);
+        if (!image.isConnected || state.openTicketId !== ticketId) {
+          URL.revokeObjectURL(objectUrl);
+          return;
+        }
+        image.dataset.objectUrl = objectUrl;
+        image.src = objectUrl;
+      } catch {
+        if (!image.isConnected || state.openTicketId !== ticketId) return;
+        image.alt = t('photoReadError');
+        image.classList.add('photo-error');
+      }
+    }));
+  }
+  $('detailDialog').addEventListener('close', () => {
+    revokePrivatePhotoUrls();
+    state.openTicketId = null;
+  });
+
   async function openTicket(id) {
     state.openTicketId = id;
     try {
       const {ticket, comments, photos} = await api(`/api/tickets/${encodeURIComponent(id)}`);
       const isStaff = state.user.role !== 'neighbor';
-      const photoMarkup = items => items.map(photo => `<img src="${escape(API + photo.url)}" alt="${escape(t('photos'))}" loading="lazy">`).join('');
+      revokePrivatePhotoUrls();
+      const photoMarkup = items => items.map(photo => `<img data-photo-url="${escape(photo.url)}" alt="${escape(t('photos'))}" loading="lazy">`).join('');
       $('ticketDetail').innerHTML = `
         <p class="eyebrow">${escape(t(categoryKeys[ticket.category] || 'other'))} · ${escape(ticket.building)} / ${escape(ticket.apartment)}</p>
         <h2>${escape(ticket.title)}</h2>
@@ -317,24 +358,21 @@
         <div class="photo-grid">${photoMarkup(photos)}</div>
         <h3>${escape(t('exchanges'))}</h3>
         <div>${comments.map(comment => `<article class="comment"><strong>${escape(comment.author_name)} · ${escape(t(roleKeys[comment.author_role] || 'neighbor'))}</strong><small> — ${new Date(comment.created_at).toLocaleString(locale[state.lang])}</small><p>${escape(comment.body)}</p><div class="photo-grid">${photoMarkup(comment.photos || [])}</div></article>`).join('') || `<p class="muted">${escape(t('noComments'))}</p>`}</div>
-        ${isStaff ? `<form id="commentForm" class="actions"><textarea id="commentBody" maxlength="2000" placeholder="${escape(t('commentPlaceholder'))}"></textarea><label class="file-action"><span>${escape(t('photos'))}</span><input id="commentPhotos" type="file" accept="image/*" multiple></label><button class="button primary">${escape(t('publish'))}</button><label class="status-action">${escape(t('statusLabel'))}<select id="ticketStatus"><option value="open" ${ticket.status==='open'?'selected':''}>${escape(t('statusOpen'))}</option><option value="in_progress" ${ticket.status==='in_progress'?'selected':''}>${escape(t('statusProgress'))}</option><option value="resolved" ${ticket.status==='resolved'?'selected':''}>${escape(t('statusResolved'))}</option></select></label><button id="saveStatus" type="button" class="button secondary">${escape(t('updateStatus'))}</button></form>` : ''}`;
-      $('detailDialog').showModal();
+        ${isStaff ? `<form id="commentForm" class="actions"><textarea id="commentBody" maxlength="2000" placeholder="${escape(t('commentPlaceholder'))}"></textarea><label class="file-action"><span>${escape(t('photos'))}</span><input id="commentPhotos" type="file" accept="image/*" multiple></label><label class="status-action"><span>${escape(t('statusLabel'))}</span><select id="ticketStatus"><option value="open" ${ticket.status==='open'?'selected':''}>${escape(t('statusOpen'))}</option><option value="in_progress" ${ticket.status==='in_progress'?'selected':''}>${escape(t('statusProgress'))}</option><option value="resolved" ${ticket.status==='resolved'?'selected':''}>${escape(t('statusResolved'))}</option></select></label><button class="button primary">${escape(t('saveUpdate'))}</button></form>` : ''}`;
+      if (!$('detailDialog').open) $('detailDialog').showModal();
+      loadPrivatePhotos();
       if (isStaff) {
         $('commentForm').addEventListener('submit', async event => {
           event.preventDefault();
+          const submitButton = event.submitter;
+          submitButton.disabled = true;
           try {
             const files = await compressFiles($('commentPhotos').files);
-            await api(`/api/tickets/${encodeURIComponent(id)}/comments`, {method:'POST', body:JSON.stringify({body:$('commentBody').value, photos:files})});
+            await api(`/api/tickets/${encodeURIComponent(id)}/comments`, {method:'POST', body:JSON.stringify({body:$('commentBody').value, photos:files, status:$('ticketStatus').value})});
             await loadTickets();
             await openTicket(id);
           } catch (error) { alert(error.message); }
-        });
-        $('saveStatus').addEventListener('click', async () => {
-          try {
-            await api(`/api/tickets/${encodeURIComponent(id)}/status`, {method:'PATCH', body:JSON.stringify({status:$('ticketStatus').value})});
-            await loadTickets();
-            await openTicket(id);
-          } catch (error) { alert(error.message); }
+          finally { submitButton.disabled = false; }
         });
       }
     } catch (error) { alert(error.message); }

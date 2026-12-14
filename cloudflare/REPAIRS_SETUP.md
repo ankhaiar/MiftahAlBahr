@@ -19,5 +19,6 @@ Les variables `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDINARY_CLOUD
 - Les codes voisins et mots de passe passent par six étapes PBKDF2-SHA256 de 100 000 itérations chacune (Cloudflare limite chaque étape à 100 000); sessions opaques hachées dans D1, expiration 12 h, verrouillage 15 min après 8 échecs.
 - Le code d’accès voisin accepte au moins 6 caractères; les mots de passe de l’équipe exigent toujours au moins 12 caractères.
 - Les voisins n’accèdent qu’aux tickets de leur immeuble/appartement. Techniciens et admin peuvent commenter, joindre des photos et changer le statut. Seul l’admin gère les comptes; l’admin peut aussi créer un ticket pour un voisin.
+- Dans le détail d’un ticket, commentaire, photos et statut sont enregistrés avec une seule action. Les photos privées sont chargées par une requête authentifiée avant affichage.
 - Photos limitées à 4 par envoi, 1600 px et 350 Ko chacune. Elles ne sont pas livrées par URL publique permanente; le Worker vérifie l’accès au ticket et relaie un téléchargement Cloudinary privé.
 - Configurez Cloudinary pour ne jamais exposer ces images par des URLs publiques. L’application ne conserve pas de numéro de téléphone et n’envoie aucun SMS/WhatsApp.
