@@ -1,0 +1,22 @@
+# Portail de signalements — déploiement
+
+L’interface `repairs.html` utilise le Worker `miftah-repairs-api`, D1 (`DB`) et Cloudinary. Les photos sont envoyées en WebP via une requête signée, stockées en mode privé, puis téléchargées par le Worker après contrôle d’accès au ticket.
+
+## Déploiement initial
+
+Les variables `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` et `CLOUDINARY_API_SECRET` sont injectées dans l’environnement. Ne jamais afficher ces valeurs ni les committer.
+
+1. Créer la base D1 `miftah-repairs-db` et lier son identifiant dans `wrangler.toml` sous le binding `DB`.
+2. Initialiser la base avec `npx wrangler d1 execute miftah-repairs-db --remote --file=database/repairs.sql`.
+3. Déployer le Worker avec `npx wrangler deploy`.
+4. Définir les trois variables Cloudinary côté Worker, de préférence toutes en secrets : `npx wrangler secret put CLOUDINARY_CLOUD_NAME`, puis répéter pour `CLOUDINARY_API_KEY` et `CLOUDINARY_API_SECRET`. Saisir les valeurs à l’invite; ne pas les mettre dans `wrangler.toml`.
+5. Définir dans `ALLOWED_ORIGINS` l’origine exacte du site; la valeur fournie autorise GitHub Pages et les ports localhost utilisés en développement.
+6. Créer le premier admin en exécutant `node cloudflare/bootstrap-repairs-admin.mjs` depuis la racine du dépôt. Le mot de passe est saisi sans écho et envoyé à D1 seulement sous forme PBKDF2-SHA256 avec sel aléatoire.
+7. Publier `repairs.html`, `repairs.css` et `repairs.js` sur le site, puis remplacer l’URL Worker par le sous-domaine de votre compte dans `repairs.js`.
+
+## Sécurité et limites
+
+- Les codes voisins et mots de passe sont hachés PBKDF2-SHA256 (210 000 itérations); sessions opaques hachées dans D1, expiration 12 h, verrouillage 15 min après 8 échecs.
+- Les voisins n’accèdent qu’aux tickets de leur immeuble/appartement. Techniciens et admin peuvent commenter, joindre des photos et changer le statut. Seul l’admin gère les comptes; l’admin peut aussi créer un ticket pour un voisin.
+- Photos limitées à 4 par envoi, 1600 px et 350 Ko chacune. Elles ne sont pas livrées par URL publique permanente; le Worker vérifie l’accès au ticket et relaie un téléchargement Cloudinary privé.
+- Configurez Cloudinary pour ne jamais exposer ces images par des URLs publiques. L’application ne conserve pas de numéro de téléphone et n’envoie aucun SMS/WhatsApp.

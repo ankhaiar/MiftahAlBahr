@@ -1,0 +1,12 @@
+name = "miftah-repairs-api"
+main = "cloudflare/miftah-repairs-worker.js"
+compatibility_date = "2026-12-14"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://ankhaiar.github.io,http://localhost:8000,http://127.0.0.1:8000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "miftah-repairs-db"
+database_id = "9943ee98-2ad4-4476-b0c9-a9e2b6b90fbc"

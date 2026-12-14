@@ -1,0 +1,89 @@
+-- Dedicated Cloudflare D1 schema for resident repair tickets.
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS repair_neighbors (
+  id TEXT PRIMARY KEY,
+  building TEXT NOT NULL,
+  apartment TEXT NOT NULL,
+  code_salt TEXT NOT NULL,
+  code_hash TEXT NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(building, apartment)
+);
+CREATE TABLE IF NOT EXISTS repair_staff (
+  id TEXT PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE,
+  display_name TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('technician','admin')),
+  password_salt TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS repair_sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_type TEXT NOT NULL CHECK (user_type IN ('neighbor','staff')),
+  user_id TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_repair_sessions_expiry ON repair_sessions(expires_at);
+
+CREATE TABLE IF NOT EXISTS repair_tickets (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL,
+  description TEXT NOT NULL,
+  building TEXT NOT NULL,
+  apartment TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','in_progress','resolved')),
+  created_by_type TEXT NOT NULL,
+  created_by_id TEXT NOT NULL,
+  created_by_name TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  resolved_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_repair_tickets_unit ON repair_tickets(building, apartment, updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_repair_tickets_status ON repair_tickets(status, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS repair_comments (
+  id TEXT PRIMARY KEY,
+  ticket_id TEXT NOT NULL REFERENCES repair_tickets(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  author_type TEXT NOT NULL,
+  author_id TEXT NOT NULL,
+  author_role TEXT NOT NULL,
+  author_name TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_repair_comments_ticket ON repair_comments(ticket_id, created_at);
+
+CREATE TABLE IF NOT EXISTS repair_photos (
+  id TEXT PRIMARY KEY,
+  ticket_id TEXT NOT NULL REFERENCES repair_tickets(id) ON DELETE CASCADE,
+  comment_id TEXT REFERENCES repair_comments(id) ON DELETE CASCADE,
+  cloudinary_public_id TEXT NOT NULL UNIQUE,
+  byte_size INTEGER NOT NULL,
+  created_by_type TEXT NOT NULL,
+  created_by_id TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_repair_photos_ticket ON repair_photos(ticket_id, comment_id);
+
+CREATE TABLE IF NOT EXISTS repair_login_attempts (
+  identity TEXT PRIMARY KEY,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS repair_audit_log (
+  id TEXT PRIMARY KEY,
+  actor_type TEXT NOT NULL,
+  actor_id TEXT NOT NULL,
+  actor_name TEXT NOT NULL,
+  action TEXT NOT NULL,
+  ticket_id TEXT,
+  details TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

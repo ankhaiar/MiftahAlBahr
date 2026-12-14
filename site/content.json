@@ -1,6 +1,21 @@
 {
   "sections": [
     {
+      "id": "repairs",
+      "url": "repairs.html",
+      "image": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=1000",
+      "title": {
+        "fr": "Signalements et travaux",
+        "ar": "التبليغ وتتبع الأشغال",
+        "en": "Issues and maintenance"
+      },
+      "description": {
+        "fr": "Signaler un problème, suivre son avancement et consulter les réponses de l’équipe technique.",
+        "ar": "بلغوا على المشاكل وتبعوا تقدم الإصلاحات وردود الفريق التقني.",
+        "en": "Report a problem, follow its progress and read updates from the maintenance team."
+      }
+    },
+    {
       "id": "reports",
       "url": "index.html",
       "image": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1000",
