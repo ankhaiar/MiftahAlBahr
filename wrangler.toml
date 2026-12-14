@@ -4,7 +4,7 @@ compatibility_date = "2026-12-14"
 workers_dev = true
 
 [vars]
-ALLOWED_ORIGINS = "https://ankhaiar.github.io,http://localhost:8000,http://127.0.0.1:8000"
+ALLOWED_ORIGINS = "https://miftah-albahr-repairs.anissekhaiar.workers.dev,http://localhost:8000,http://127.0.0.1:8000"
 
 [[d1_databases]]
 binding = "DB"

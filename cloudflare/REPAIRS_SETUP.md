@@ -8,11 +8,11 @@ Les variables `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDINARY_CLOUD
 
 1. Créer la base D1 `miftah-repairs-db` et lier son identifiant dans `wrangler.toml` sous le binding `DB`.
 2. Initialiser la base avec `npx wrangler d1 execute miftah-repairs-db --remote --file=database/repairs.sql`.
-3. Déployer le Worker avec `npx wrangler deploy`.
-4. Définir les trois variables Cloudinary côté Worker, de préférence toutes en secrets : `npx wrangler secret put CLOUDINARY_CLOUD_NAME`, puis répéter pour `CLOUDINARY_API_KEY` et `CLOUDINARY_API_SECRET`. Saisir les valeurs à l’invite; ne pas les mettre dans `wrangler.toml`.
-5. Définir dans `ALLOWED_ORIGINS` l’origine exacte du site; la valeur fournie autorise GitHub Pages et les ports localhost utilisés en développement.
+3. Définir les trois variables Cloudinary côté Worker avec `npx wrangler secret put CLOUDINARY_CLOUD_NAME`, puis répéter pour `CLOUDINARY_API_KEY` et `CLOUDINARY_API_SECRET`. Saisir les valeurs à l’invite; ne pas les mettre dans `wrangler.toml`.
+4. Garder `ALLOWED_ORIGINS` synchronisé avec l’origine de l’interface publiée.
+5. Déployer l’API avec `npx wrangler deploy --config wrangler.toml`.
 6. Créer le premier admin en exécutant `node cloudflare/bootstrap-repairs-admin.mjs` depuis la racine du dépôt. Le mot de passe est saisi sans écho et envoyé à D1 seulement sous forme PBKDF2-SHA256 avec sel aléatoire.
-7. Publier `repairs.html`, `repairs.css` et `repairs.js` sur le site, puis remplacer l’URL Worker par le sous-domaine de votre compte dans `repairs.js`.
+7. Déployer seulement l’interface du portail avec `npx wrangler deploy --config wrangler.static.toml`. Les fichiers publiés sont `index.html`, `home.html`, `repairs.html`, `repairs.css` et `repairs.js` dans `cloudflare/repairs-site/`; les autres fichiers du dépôt ne sont pas exposés.
 
 ## Sécurité et limites
 
