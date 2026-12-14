@@ -1,6 +1,6 @@
 # Portail de signalements — déploiement
 
-L’interface `repairs.html` utilise le Worker `miftah-repairs-api`, D1 (`DB`) et Cloudinary. Les photos sont envoyées en WebP via une requête signée, stockées en mode privé, puis téléchargées par le Worker après contrôle d’accès au ticket.
+L’interface `repairs.html` utilise le Worker `miftah-repairs-api`, D1 (`DB`) et Cloudinary. Elle est disponible en français, anglais et arabe, avec affichage RTL en arabe. Les photos sont envoyées en WebP via une requête signée, stockées en mode privé, puis téléchargées par le Worker après contrôle d’accès au ticket.
 
 ## Déploiement initial
 

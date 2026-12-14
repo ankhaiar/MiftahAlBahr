@@ -1,49 +1,111 @@
 <!doctype html>
-<html lang="fr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#103f70"><title>Signalements | Miftah Al Bahr</title><link rel="stylesheet" href="repairs.css"></head>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#103f70">
+  <title>Signalements | Miftah Al Bahr</title>
+  <link rel="stylesheet" href="repairs.css?v=20261214-i18n">
+</head>
 <body>
-  <header class="topbar"><a href="home.html" class="brand">🌊 Miftah Al Bahr</a><span>Signalements & suivi des travaux</span><button id="logout" class="button light hidden">Déconnexion</button></header>
+  <header class="topbar">
+    <a href="home.html" class="brand">🌊 Miftah Al Bahr</a>
+    <span data-i18n="headerTitle">Signalements et suivi des travaux</span>
+    <div class="topbar-tools">
+      <label class="language-control">
+        <span class="sr-only" data-i18n="languageLabel">Langue</span>
+        <select id="languageSelect" aria-label="Langue">
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+        </select>
+      </label>
+      <button id="logout" class="button light hidden" data-i18n="logout">Déconnexion</button>
+    </div>
+  </header>
+
   <main class="shell">
     <div id="setupNotice" class="notice hidden" role="status"></div>
     <section id="loginView" class="panel login-panel">
-      <p class="eyebrow">ESPACE RÉSIDENCE</p><h1>Suivre un problème</h1><p class="muted">Voisins : utilisez le code remis pour votre appartement. Équipe technique et administration : connectez-vous avec votre compte.</p>
-      <div class="tabs"><button class="tab active" data-mode="neighbor">Voisin</button><button class="tab" data-mode="staff">Équipe / Admin</button></div>
+      <p class="eyebrow" data-i18n="residenceSpace">ESPACE RÉSIDENCE</p>
+      <h1 data-i18n="loginTitle">Suivre un problème</h1>
+      <p class="muted" data-i18n="loginIntro">Voisins : utilisez le code remis pour votre appartement. Équipe technique et administration : connectez-vous avec votre compte.</p>
+      <div class="tabs">
+        <button type="button" class="tab active" data-mode="neighbor" data-i18n="neighbor">Voisin</button>
+        <button type="button" class="tab" data-mode="staff" data-i18n="teamAdmin">Équipe / Admin</button>
+      </div>
       <form id="loginForm" class="form-grid">
-        <label id="buildingWrap">Immeuble<input id="building" maxlength="40" required></label>
-        <label id="apartmentWrap">Appartement<input id="apartment" maxlength="40" required></label>
-        <label id="codeWrap">Code appartement<input id="accessCode" type="password" minlength="6" autocomplete="current-password" required><small>6 caractères minimum.</small></label>
-        <label id="usernameWrap" class="hidden">Identifiant<input id="username" autocomplete="username"></label>
-        <label id="passwordWrap" class="hidden">Mot de passe<input id="password" type="password" autocomplete="current-password"></label>
-        <p id="loginError" class="error full" role="alert"></p><button class="button primary full" type="submit">Se connecter</button>
+        <label id="buildingWrap"><span data-i18n="building">Immeuble</span><input id="building" maxlength="40" required></label>
+        <label id="apartmentWrap"><span data-i18n="apartment">Appartement</span><input id="apartment" maxlength="40" required></label>
+        <label id="codeWrap"><span data-i18n="apartmentCode">Code appartement</span><input id="accessCode" type="password" minlength="6" autocomplete="current-password" required><small data-i18n="sixChars">6 caractères minimum.</small></label>
+        <label id="usernameWrap" class="hidden"><span data-i18n="username">Identifiant</span><input id="username" autocomplete="username"></label>
+        <label id="passwordWrap" class="hidden"><span data-i18n="password">Mot de passe</span><input id="password" type="password" autocomplete="current-password"></label>
+        <p id="loginError" class="error full" role="alert"></p>
+        <button class="button primary full" type="submit" data-i18n="signIn">Se connecter</button>
       </form>
     </section>
+
     <section id="appView" class="hidden">
-      <div class="welcome"><div><p class="eyebrow">ESPACE DE SUIVI</p><h1>Travaux et signalements</h1><p id="identity" class="muted"></p></div><button id="newTicket" class="button primary">+ Nouveau signalement</button></div>
-      <section id="ticketFormPanel" class="panel hidden"><div class="panel-head"><h2>Nouveau signalement</h2><button class="icon" data-close="ticketFormPanel" aria-label="Fermer">×</button></div>
+      <div class="welcome">
+        <div><p class="eyebrow" data-i18n="trackingSpace">ESPACE DE SUIVI</p><h1 data-i18n="appTitle">Travaux et signalements</h1><p id="identity" class="muted"></p></div>
+        <button id="newTicket" class="button primary"><span aria-hidden="true">+</span> <span data-i18n="newReport">Nouveau signalement</span></button>
+      </div>
+
+      <section id="ticketFormPanel" class="panel hidden">
+        <div class="panel-head"><h2 data-i18n="newReport">Nouveau signalement</h2><button type="button" class="icon" data-close="ticketFormPanel" data-i18n-aria="close" aria-label="Fermer">×</button></div>
         <form id="ticketForm" class="form-grid">
-          <label class="admin-only hidden">Au nom de — immeuble<input id="reportedBuilding" maxlength="40"></label>
-          <label class="admin-only hidden">Au nom de — appartement<input id="reportedApartment" maxlength="40"></label>
-          <label>Sujet<input id="title" maxlength="120" placeholder="Ex. Fuite d’eau dans le hall" required></label>
-          <label>Catégorie<select id="category"><option>Plomberie</option><option>Électricité</option><option>Ascenseur</option><option>Propreté</option><option>Espaces verts</option><option>Sécurité</option><option>Autre</option></select></label>
-          <label class="full">Description<textarea id="description" rows="4" maxlength="3000" placeholder="Décrivez le problème et son emplacement…" required></textarea></label>
-          <label class="full">Photos <span class="muted">Compression automatique avant envoi</span><input id="ticketPhotos" type="file" accept="image/*" multiple><small>Jusqu’à 4 photos, 1600 px et 350 Ko chacune (WebP).</small></label>
-          <p id="ticketError" class="error full" role="alert"></p><button class="button primary full" type="submit">Envoyer le signalement</button>
+          <label class="admin-only hidden"><span data-i18n="onBehalfBuilding">Au nom de — immeuble</span><input id="reportedBuilding" maxlength="40"></label>
+          <label class="admin-only hidden"><span data-i18n="onBehalfApartment">Au nom de — appartement</span><input id="reportedApartment" maxlength="40"></label>
+          <label><span data-i18n="subject">Sujet</span><input id="title" maxlength="120" data-i18n-placeholder="subjectPlaceholder" placeholder="Ex. Fuite d’eau dans le hall" required></label>
+          <label><span data-i18n="category">Catégorie</span>
+            <select id="category">
+              <option value="Plomberie" data-i18n="plumbing">Plomberie</option>
+              <option value="Électricité" data-i18n="electricity">Électricité</option>
+              <option value="Ascenseur" data-i18n="elevator">Ascenseur</option>
+              <option value="Propreté" data-i18n="cleanliness">Propreté</option>
+              <option value="Espaces verts" data-i18n="landscaping">Espaces verts</option>
+              <option value="Sécurité" data-i18n="security">Sécurité</option>
+              <option value="Autre" data-i18n="other">Autre</option>
+            </select>
+          </label>
+          <label class="full"><span data-i18n="description">Description</span><textarea id="description" rows="4" maxlength="3000" data-i18n-placeholder="descriptionPlaceholder" placeholder="Décrivez le problème et son emplacement…" required></textarea></label>
+          <label class="full"><span><span data-i18n="photos">Photos</span> <span class="muted" data-i18n="autoCompress">Compression automatique avant envoi</span></span><input id="ticketPhotos" type="file" accept="image/*" multiple><small data-i18n="photoHint">Jusqu’à 4 photos, 1600 px et 350 Ko chacune (WebP).</small></label>
+          <p id="ticketError" class="error full" role="alert"></p>
+          <button class="button primary full" type="submit" data-i18n="submitReport">Envoyer le signalement</button>
         </form>
       </section>
-      <section id="adminPanel" class="panel hidden"><div class="panel-head"><div><p class="eyebrow">ADMINISTRATION</p><h2>Gérer les accès</h2></div><button id="toggleAccounts" class="button secondary">Afficher les comptes</button></div>
-        <div id="accounts" class="hidden"><div class="tabs small-tabs"><button class="tab active" data-account="neighbor">Accès voisins</button><button class="tab" data-account="staff">Comptes équipe</button></div>
+
+      <section id="adminPanel" class="panel hidden">
+        <div class="panel-head"><div><p class="eyebrow" data-i18n="administration">ADMINISTRATION</p><h2 data-i18n="manageAccess">Gérer les accès</h2></div><button id="toggleAccounts" class="button secondary" data-i18n="showAccounts">Afficher les comptes</button></div>
+        <div id="accounts" class="hidden">
+          <div class="tabs small-tabs"><button type="button" class="tab active" data-account="neighbor" data-i18n="neighborAccess">Accès voisins</button><button type="button" class="tab" data-account="staff" data-i18n="teamAccounts">Comptes équipe</button></div>
           <form id="accountForm" class="form-grid compact">
-            <label class="account-neighbor">Immeuble<input id="accountBuilding" maxlength="40"></label><label class="account-neighbor">Appartement<input id="accountApartment" maxlength="40"></label>
-            <label class="account-staff hidden">Identifiant<input id="accountUsername" maxlength="48" autocomplete="off"></label><label class="account-staff hidden">Nom affiché<input id="accountDisplayName" maxlength="100"></label>
-            <label class="account-staff hidden">Rôle<select id="accountRole"><option value="technician">Technicien</option><option value="admin">Administrateur</option></select></label>
-            <label id="accountSecretWrap">Code voisin<input id="accountSecret" type="password" autocomplete="new-password"><small id="accountSecretHint">6 caractères minimum.</small></label><button class="button primary" type="submit">Créer / réinitialiser</button><p id="accountError" class="error full" role="alert"></p>
-          </form><div id="accountList"></div>
+            <label class="account-neighbor"><span data-i18n="building">Immeuble</span><input id="accountBuilding" maxlength="40"></label>
+            <label class="account-neighbor"><span data-i18n="apartment">Appartement</span><input id="accountApartment" maxlength="40"></label>
+            <label class="account-staff hidden"><span data-i18n="username">Identifiant</span><input id="accountUsername" maxlength="48" autocomplete="off"></label>
+            <label class="account-staff hidden"><span data-i18n="displayName">Nom affiché</span><input id="accountDisplayName" maxlength="100"></label>
+            <label class="account-staff hidden"><span data-i18n="role">Rôle</span><select id="accountRole"><option value="technician" data-i18n="technician">Technicien</option><option value="admin" data-i18n="administrator">Administrateur</option></select></label>
+            <label id="accountSecretWrap"><span id="accountSecretLabel" data-i18n="neighborCode">Code voisin</span><input id="accountSecret" type="password" autocomplete="new-password" minlength="6"><small id="accountSecretHint" data-i18n="sixChars">6 caractères minimum.</small></label>
+            <button class="button primary" type="submit" data-i18n="createReset">Créer / réinitialiser</button>
+            <p id="accountError" class="error full" role="alert"></p>
+          </form>
+          <div id="accountList"></div>
         </div>
       </section>
-      <div class="list-head"><h2>Signalements récents</h2><select id="statusFilter"><option value="">Tous les statuts</option><option value="open">À traiter</option><option value="in_progress">En cours</option><option value="resolved">Résolu</option></select></div>
+
+      <div class="list-head"><h2 data-i18n="recentReports">Signalements récents</h2>
+        <select id="statusFilter" aria-label="Filtrer par statut">
+          <option value="" data-i18n="allStatuses">Tous les statuts</option>
+          <option value="open" data-i18n="statusOpen">À traiter</option>
+          <option value="in_progress" data-i18n="statusProgress">En cours</option>
+          <option value="resolved" data-i18n="statusResolved">Résolu</option>
+        </select>
+      </div>
       <div id="ticketList" class="ticket-list"></div>
     </section>
   </main>
-  <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
-  <script src="repairs.js" defer></script>
-</body></html>
+
+  <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
+  <script src="repairs.js?v=20261214-i18n" defer></script>
+</body>
+</html>
