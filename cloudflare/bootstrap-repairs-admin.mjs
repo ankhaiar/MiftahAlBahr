@@ -1,7 +1,10 @@
 import {webcrypto} from 'node:crypto';
 import {createInterface} from 'node:readline/promises';
 import {stdin,stdout} from 'node:process';
-import {readFile} from 'node:fs/promises';
+import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 
 const ask=async(prompt)=>{const rl=createInterface({input:stdin,output:stdout});try{return (await rl.question(prompt)).trim()}finally{rl.close()}};
 const secret=prompt=>new Promise((resolve,reject)=>{
@@ -31,7 +34,7 @@ for(let round=0;round<6;round++){
 }
 const digest=hex(passwordBytes);
 const base=`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/d1/database/${encodeURIComponent(db)}/query`;
-async function query(sql,params=[]){const r=await fetch(base,{method:'POST',headers:{Authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({sql,params})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw new Error('La requête D1 a échoué. Vérifiez les droits D1 du jeton Cloudflare.');return d.result?.[0]}
+async function query(sql,params=[]){const dir=await mkdtemp(join(tmpdir(),'miftah-admin-'));const file=join(dir,'request.json');try{await writeFile(file,JSON.stringify({sql,params}),{mode:0o600});const output=execFileSync('curl',['--config','-','--data-binary',`@${file}`],{input:`url = "${base}"\nrequest = "POST"\nheader = "Authorization: Bearer ${token}"\nheader = "Content-Type: application/json"\nsilent\nshow-error\nfail-with-body\n`,encoding:'utf8',maxBuffer:1024*1024});const d=JSON.parse(output);if(!d.success)throw new Error('La requête D1 a échoué. Vérifiez les droits D1 du jeton Cloudflare.');return d.result?.[0]}catch{throw new Error('La requête D1 a échoué. Vérifiez les droits D1 et la connexion réseau.')}finally{await rm(dir,{recursive:true,force:true})}}
 const count=await query("SELECT COUNT(*) AS n FROM repair_staff WHERE role='admin'");
 if(Number(count?.results?.[0]?.n)>0){console.error('Un compte admin existe déjà. Aucun changement effectué.');process.exit(1)}
 await query("INSERT INTO repair_staff(id,username,display_name,role,password_salt,password_hash,enabled) VALUES(?,?,?,'admin',?,?,1)",[crypto.randomUUID(),username,display,salt,digest]);
