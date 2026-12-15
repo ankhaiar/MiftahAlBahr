@@ -68,6 +68,18 @@
   messages.fr.saveUpdate = 'Publier la mise à jour';
   messages.en.saveUpdate = 'Publish update';
   messages.ar.saveUpdate = 'نشر التحديث';
+  messages.fr.editTicket = 'Modifier le signalement';
+  messages.en.editTicket = 'Edit report';
+  messages.ar.editTicket = 'تعديل التبليغ';
+  messages.fr.deleteTicket = 'Supprimer le signalement';
+  messages.en.deleteTicket = 'Delete report';
+  messages.ar.deleteTicket = 'حذف التبليغ';
+  messages.fr.saveTicket = 'Enregistrer les modifications';
+  messages.en.saveTicket = 'Save changes';
+  messages.ar.saveTicket = 'حفظ التعديلات';
+  messages.fr.confirmDeleteTicket = 'Supprimer définitivement « {{title}} » et ses photos ? Cette action est irréversible.';
+  messages.en.confirmDeleteTicket = 'Permanently delete “{{title}}” and its photos? This cannot be undone.';
+  messages.ar.confirmDeleteTicket = 'هل تريد حذف «{{title}}» وصوره نهائياً؟ لا يمكن التراجع عن ذلك.';
   messages.fr.exportExcel = 'Exporter Excel (.xlsx)';
   messages.en.exportExcel = 'Export Excel (.xlsx)';
   messages.ar.exportExcel = 'تصدير Excel (.xlsx)';
@@ -578,11 +590,13 @@
     try {
       const {ticket, comments, photos} = await api(`/api/tickets/${encodeURIComponent(id)}`);
       const isStaff = state.user.role !== 'neighbor';
+      const isAdmin = state.user.role === 'admin';
       revokePrivatePhotoUrls();
       const photoMarkup = items => items.map(photo => `<img data-photo-url="${escape(photo.url)}" alt="${escape(t('photos'))}" loading="lazy">`).join('');
       $('ticketDetail').innerHTML = `
         <p class="eyebrow">${escape(t(categoryKeys[ticket.category] || 'other'))} · ${escape(ticketLocation(ticket))}</p>
         <h2>${escape(ticket.title)}</h2>
+        ${isAdmin ? `<div class="admin-ticket-actions"><button id="editTicketToggle" class="button secondary" type="button">${escape(t('editTicket'))}</button><button id="deleteTicket" class="button danger-button" type="button">${escape(t('deleteTicket'))}</button></div><form id="editTicketForm" class="form-grid ticket-edit-form hidden"><label>${escape(t('subject'))}<input name="title" maxlength="120" required value="${escape(ticket.title)}"></label><label>${escape(t('category'))}<select name="category" required>${Object.entries(categoryKeys).map(([category,key])=>`<option value="${escape(category)}" ${ticket.category===category?'selected':''}>${escape(t(key))}</option>`).join('')}</select></label><label>${escape(t('building'))}<input name="building" maxlength="40" required value="${escape(ticket.building)}"></label><label>${escape(t('apartment'))}<input name="apartment" maxlength="40" required value="${escape(ticket.apartment)}"></label><label class="full">${escape(t('description'))}<textarea name="description" maxlength="3000" rows="5" required>${escape(ticket.description)}</textarea></label><div class="actions full"><button class="button primary" type="submit">${escape(t('saveTicket'))}</button><button id="cancelTicketEdit" class="button secondary" type="button">${escape(t('close'))}</button></div></form>` : ''}
         <p class="meta">${escape(t('statusLabel'))} : <span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status] || 'statusOpen'))}</span> · ${escape(t('createdBy'))} ${escape(ticket.created_by_name)} · ${new Date(ticket.created_at).toLocaleString(locale[state.lang])}</p>
         <p class="detail-description">${escape(ticket.description)}</p>
         <div class="photo-grid">${photoMarkup(photos)}</div>
@@ -591,6 +605,32 @@
         ${isStaff ? `<form id="commentForm" class="actions"><textarea id="commentBody" maxlength="2000" placeholder="${escape(t('commentPlaceholder'))}"></textarea><div class="photo-picker comment-photo-picker"><button class="button secondary" type="button" data-photo-open="commentCamera">${escape(t('takePhoto'))}</button><button class="button secondary" type="button" data-photo-open="commentGallery">${escape(t('choosePhoto'))}</button><input id="commentCamera" class="photo-source" data-photo-key="comment" type="file" accept="image/*" capture="environment"><input id="commentGallery" class="photo-source" data-photo-key="comment" type="file" accept="image/*" multiple><small id="commentPhotoCount" class="photo-count"></small></div><label class="status-action"><span>${escape(t('statusLabel'))}</span><select id="ticketStatus"><option value="open" ${ticket.status==='open'?'selected':''}>${escape(t('statusOpen'))}</option><option value="in_progress" ${ticket.status==='in_progress'?'selected':''}>${escape(t('statusProgress'))}</option><option value="resolved" ${ticket.status==='resolved'?'selected':''}>${escape(t('statusResolved'))}</option></select></label><button class="button primary">${escape(t('saveUpdate'))}</button></form>` : ''}`;
       if (!$('detailDialog').open) $('detailDialog').showModal();
       loadPrivatePhotos();
+      if (isAdmin) {
+        $('editTicketToggle').addEventListener('click', () => $('editTicketForm').classList.toggle('hidden'));
+        $('cancelTicketEdit').addEventListener('click', () => $('editTicketForm').classList.add('hidden'));
+        $('editTicketForm').addEventListener('submit', async event => {
+          event.preventDefault();
+          const form = event.currentTarget, submitButton = form.querySelector('[type="submit"]');
+          submitButton.disabled = true;
+          try {
+            await api(`/api/tickets/${encodeURIComponent(id)}`, {method:'PATCH', body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+            await loadTickets();
+            await openTicket(id);
+          } catch (error) { alert(error.message); }
+          finally { submitButton.disabled = false; }
+        });
+        $('deleteTicket').addEventListener('click', async event => {
+          if (!confirm(t('confirmDeleteTicket', {title:ticket.title}))) return;
+          event.currentTarget.disabled = true;
+          try {
+            await api(`/api/tickets/${encodeURIComponent(id)}`, {method:'DELETE'});
+            revokePrivatePhotoUrls();
+            $('detailDialog').close();
+            state.openTicketId = null;
+            await loadTickets();
+          } catch (error) { alert(error.message); event.currentTarget.disabled = false; }
+        });
+      }
       if (isStaff) {
         bindPhotoPicker($('commentForm'));
         $('commentForm').addEventListener('submit', async event => {
