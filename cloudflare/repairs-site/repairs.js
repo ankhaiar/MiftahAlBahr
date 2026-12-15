@@ -11,18 +11,19 @@
     token: sessionStorage.getItem('repairs-session') || '',
     user: null,
     tickets: [],
+    photoFiles: {ticket:[], comment:[]},
     openTicketId: null
   };
   const locale = {fr: 'fr-FR', en: 'en-GB', ar: 'ar-MA'};
   const messages = {
     fr: {
-      headerTitle:'Signalements et suivi des travaux',languageLabel:'Langue',logout:'Déconnexion',residenceSpace:'ESPACE RÉSIDENCE',loginTitle:'Suivre un problème',loginIntro:'Voisins : utilisez le code remis pour votre appartement. Équipe technique et administration : connectez-vous avec votre compte.',neighbor:'Voisin',teamAdmin:'Équipe / Admin',building:'Immeuble',apartment:'Appartement',apartmentCode:'Code appartement',sixChars:'6 caractères minimum.',username:'Identifiant',password:'Mot de passe',signIn:'Se connecter',trackingSpace:'ESPACE DE SUIVI',appTitle:'Travaux et signalements',newReport:'Nouveau signalement',close:'Fermer',onBehalfBuilding:'Au nom de — immeuble',onBehalfApartment:'Au nom de — appartement',subject:'Sujet',subjectPlaceholder:'Ex. Fuite d’eau dans le hall',category:'Catégorie',plumbing:'Plomberie',electricity:'Électricité',elevator:'Ascenseur',cleanliness:'Propreté',landscaping:'Espaces verts',security:'Sécurité',other:'Autre',description:'Description',descriptionPlaceholder:'Décrivez le problème et son emplacement…',photos:'Photos',autoCompress:'Compression automatique avant envoi',photoHint:'Jusqu’à 4 photos, 1600 px et 350 Ko chacune (WebP).',submitReport:'Envoyer le signalement',administration:'ADMINISTRATION',manageAccess:'Gérer les accès',showAccounts:'Afficher les comptes',hideAccounts:'Masquer les comptes',neighborAccess:'Accès voisins',teamAccounts:'Comptes équipe',displayName:'Nom affiché',role:'Rôle',technician:'Technicien',administrator:'Administrateur',neighborCode:'Code voisin',temporaryPassword:'Mot de passe temporaire',createReset:'Créer / réinitialiser',recentReports:'Signalements récents',allStatuses:'Tous les statuts',statusOpen:'À traiter',statusProgress:'En cours',statusResolved:'Résolu',statusLabel:'Statut',createdBy:'Créé par',exchanges:'Échanges',noComments:'Aucun commentaire.',commentPlaceholder:'Ajouter un commentaire ou le compte-rendu d’intervention…',publish:'Publier',updateStatus:'Mettre à jour',commentsCount:'{{count}} commentaire(s)',reportedBy:'Signalé par {{name}}',emptyTickets:'Aucun signalement dans cette liste.',accountNeighbor:'Voisin',accountStaff:'Équipe',disabled:'désactivé',enable:'Réactiver',disable:'Désactiver',identityNeighbor:'Appartement {{apartment}}, immeuble {{building}}',identityStaff:'Connecté : {{name}} · {{role}}',setupError:'Le service doit être déployé et relié à cette page avant de pouvoir se connecter.',networkError:'Connexion impossible. Vérifiez votre connexion Internet.',requestFailed:'La demande a échoué (erreur {{status}}).',invalidOrigin:'Cette origine n’est pas autorisée.',invalidRequest:'Requête invalide.',neighborFieldsRequired:'Immeuble, appartement et code d’au moins 6 caractères requis.',tooManyAttempts:'Trop de tentatives. Réessayez dans 15 minutes.',invalidNeighborLogin:'Immeuble, appartement ou code incorrect.',invalidStaffLogin:'Identifiant ou mot de passe incorrect.',sessionExpired:'Session expirée. Reconnectez-vous.',loginRequired:'Connectez-vous pour continuer.',ticketFieldsRequired:'Le sujet, la description, l’immeuble et l’appartement sont requis.',invalidCategory:'Catégorie invalide.',ticketNotFound:'Signalement introuvable.',staffOnlyComment:'Seule l’équipe technique ou l’administration peut commenter.',commentRequired:'Ajoutez un commentaire ou une photo.',staffOnlyStatus:'Seule l’équipe technique ou l’administration peut modifier le statut.',invalidStatus:'Statut invalide.',photoNotFound:'Photo introuvable.',photoReadError:'Lecture de la photo impossible.',codeTooShort:'Le code voisin doit contenir au moins 6 caractères.',staffFieldsRequired:'Identifiant, nom, rôle et mot de passe de 12 caractères minimum requis.',invalidAccountType:'Type de compte invalide.',cannotDisableSelf:'Impossible de désactiver votre propre compte.',routeNotFound:'Page introuvable.',serverError:'Erreur interne du service.',maxFourPhotos:'Choisissez au maximum 4 photos.',imagesOnly:'Les pièces jointes doivent être des images.',sourceTooLarge:'Chaque image d’origine doit faire moins de 20 Mo.',compressedTooLarge:'Une image reste trop volumineuse après compression.',imageReadError:'Lecture d’image impossible.',secureUploadError:'Échec du stockage sécurisé de la photo.',invalidPhoto:'Photo invalide ou supérieure à 350 Ko.',photoSizeMismatch:'Taille de photo incohérente.'
+      headerTitle:'Signalements et suivi des travaux',languageLabel:'Langue',logout:'Déconnexion',residenceSpace:'ESPACE RÉSIDENCE',loginTitle:'Suivre un problème',loginIntro:'Voisins : utilisez le code remis pour votre appartement. Équipe technique et administration : connectez-vous avec votre compte.',neighbor:'Voisin',teamAdmin:'Équipe / Admin',building:'Immeuble',apartment:'Appartement',apartmentCode:'Code appartement',sixChars:'6 caractères minimum.',username:'Identifiant',password:'Mot de passe',signIn:'Se connecter',trackingSpace:'ESPACE DE SUIVI',appTitle:'Travaux et signalements',newReport:'Nouveau signalement',close:'Fermer',onBehalfBuilding:'Immeuble concerné',onBehalfApartment:'Appartement concerné',subject:'Sujet',subjectPlaceholder:'Ex. Fuite d’eau dans le hall',category:'Catégorie',plumbing:'Plomberie',electricity:'Électricité',elevator:'Ascenseur',cleanliness:'Propreté',landscaping:'Espaces verts',security:'Sécurité',other:'Autre',description:'Description',descriptionPlaceholder:'Décrivez le problème et son emplacement…',photos:'Photos',autoCompress:'Compression automatique avant envoi',photoHint:'Jusqu’à 4 photos, 1600 px et 350 Ko chacune (WebP).',submitReport:'Envoyer le signalement',administration:'ADMINISTRATION',manageAccess:'Gérer les accès',showAccounts:'Afficher les comptes',hideAccounts:'Masquer les comptes',neighborAccess:'Accès voisins',teamAccounts:'Comptes équipe',displayName:'Nom affiché',saveName:'Enregistrer le nom',nameMissing:'Nom à renseigner',neighborDefault:'Voisin',role:'Rôle',technician:'Technicien',administrator:'Administrateur',neighborCode:'Code voisin',temporaryPassword:'Mot de passe temporaire',createReset:'Créer / réinitialiser',recentReports:'Signalements récents',allStatuses:'Tous les statuts',statusOpen:'À traiter',statusProgress:'En cours',statusResolved:'Résolu',statusLabel:'Statut',createdBy:'Créé par',exchanges:'Échanges',noComments:'Aucun commentaire.',commentPlaceholder:'Ajouter un commentaire ou le compte-rendu d’intervention…',publish:'Publier',updateStatus:'Mettre à jour',commentsCount:'{{count}} commentaire(s)',reportedBy:'Signalé par {{name}}',emptyTickets:'Aucun signalement dans cette liste.',accountNeighbor:'Voisin',accountStaff:'Équipe',disabled:'désactivé',enable:'Réactiver',disable:'Désactiver',identityNeighbor:'{{name}} · appartement {{apartment}}, immeuble {{building}}',identityStaff:'Connecté : {{name}} · {{role}}',setupError:'Le service doit être déployé et relié à cette page avant de pouvoir se connecter.',networkError:'Connexion impossible. Vérifiez votre connexion Internet.',requestFailed:'La demande a échoué (erreur {{status}}).',invalidOrigin:'Cette origine n’est pas autorisée.',invalidRequest:'Requête invalide.',neighborFieldsRequired:'Immeuble, appartement, nom affiché et code d’au moins 6 caractères requis.',tooManyAttempts:'Trop de tentatives. Réessayez dans 15 minutes.',invalidNeighborLogin:'Immeuble, appartement ou code incorrect.',invalidStaffLogin:'Identifiant ou mot de passe incorrect.',sessionExpired:'Session expirée. Reconnectez-vous.',loginRequired:'Connectez-vous pour continuer.',ticketFieldsRequired:'Le sujet, la description, l’immeuble et l’appartement sont requis.',invalidCategory:'Catégorie invalide.',ticketNotFound:'Signalement introuvable.',staffOnlyComment:'Seule l’équipe technique ou l’administration peut commenter.',commentRequired:'Ajoutez un commentaire ou une photo.',staffOnlyStatus:'Seule l’équipe technique ou l’administration peut modifier le statut.',invalidStatus:'Statut invalide.',photoNotFound:'Photo introuvable.',photoReadError:'Lecture de la photo impossible.',codeTooShort:'Le code voisin doit contenir au moins 6 caractères.',staffFieldsRequired:'Identifiant, nom, rôle et mot de passe de 12 caractères minimum requis.',invalidAccountType:'Type de compte invalide.',cannotDisableSelf:'Impossible de désactiver votre propre compte.',routeNotFound:'Page introuvable.',serverError:'Erreur interne du service.',maxFourPhotos:'Choisissez au maximum 4 photos.',imagesOnly:'Les pièces jointes doivent être des images.',sourceTooLarge:'Chaque image d’origine doit faire moins de 20 Mo.',compressedTooLarge:'Une image reste trop volumineuse après compression.',imageReadError:'Lecture d’image impossible.',secureUploadError:'Échec du stockage sécurisé de la photo.',invalidPhoto:'Photo invalide ou supérieure à 350 Ko.',photoSizeMismatch:'Taille de photo incohérente.'
     },
     en: {
-      headerTitle:'Issue reports and maintenance updates',languageLabel:'Language',logout:'Log out',residenceSpace:'RESIDENT PORTAL',loginTitle:'Track an issue',loginIntro:'Residents: use the access code for your apartment. Maintenance staff and administrators: sign in with your account.',neighbor:'Resident',teamAdmin:'Staff / Admin',building:'Building',apartment:'Apartment',apartmentCode:'Apartment access code',sixChars:'At least 6 characters.',username:'Username',password:'Password',signIn:'Sign in',trackingSpace:'RESIDENT PORTAL',appTitle:'Maintenance and issue reports',newReport:'New report',close:'Close',onBehalfBuilding:'On behalf of — building',onBehalfApartment:'On behalf of — apartment',subject:'Subject',subjectPlaceholder:'For example: leak in the lobby',category:'Category',plumbing:'Plumbing',electricity:'Electrical',elevator:'Elevator',cleanliness:'Cleaning',landscaping:'Landscaping',security:'Security',other:'Other',description:'Description',descriptionPlaceholder:'Describe the issue and where it is…',photos:'Photos',autoCompress:'Images are compressed before upload',photoHint:'Up to 4 photos, 1600 px and 350 KB each (WebP).',submitReport:'Submit report',administration:'ADMINISTRATION',manageAccess:'Manage access',showAccounts:'Show accounts',hideAccounts:'Hide accounts',neighborAccess:'Resident access',teamAccounts:'Staff accounts',displayName:'Display name',role:'Role',technician:'Technician',administrator:'Administrator',neighborCode:'Resident code',temporaryPassword:'Temporary password',createReset:'Create / reset',recentReports:'Recent reports',allStatuses:'All statuses',statusOpen:'Open',statusProgress:'In progress',statusResolved:'Resolved',statusLabel:'Status',createdBy:'Created by',exchanges:'Updates',noComments:'No comments yet.',commentPlaceholder:'Add a comment or work update…',publish:'Post',updateStatus:'Update status',commentsCount:'{{count}} comment(s)',reportedBy:'Reported by {{name}}',emptyTickets:'No reports in this list.',accountNeighbor:'Resident',accountStaff:'Staff',disabled:'disabled',enable:'Enable',disable:'Disable',identityNeighbor:'Apartment {{apartment}}, building {{building}}',identityStaff:'Signed in: {{name}} · {{role}}',setupError:'The service must be deployed and connected to this page before you can sign in.',networkError:'Could not connect. Check your Internet connection.',requestFailed:'The request failed (error {{status}}).',invalidOrigin:'This origin is not allowed.',invalidRequest:'Invalid request.',neighborFieldsRequired:'Building, apartment and an access code of at least 6 characters are required.',tooManyAttempts:'Too many attempts. Try again in 15 minutes.',invalidNeighborLogin:'Incorrect building, apartment or access code.',invalidStaffLogin:'Incorrect username or password.',sessionExpired:'Your session has expired. Please sign in again.',loginRequired:'Please sign in to continue.',ticketFieldsRequired:'Subject, description, building and apartment are required.',invalidCategory:'Invalid category.',ticketNotFound:'Report not found.',staffOnlyComment:'Only maintenance staff or an administrator can comment.',commentRequired:'Add a comment or a photo.',staffOnlyStatus:'Only maintenance staff or an administrator can change the status.',invalidStatus:'Invalid status.',photoNotFound:'Photo not found.',photoReadError:'Could not load the photo.',codeTooShort:'The resident code must contain at least 6 characters.',staffFieldsRequired:'A username, name, role and password of at least 12 characters are required.',invalidAccountType:'Invalid account type.',cannotDisableSelf:'You cannot disable your own account.',routeNotFound:'Page not found.',serverError:'The service encountered an error.',maxFourPhotos:'Choose no more than 4 photos.',imagesOnly:'Attachments must be images.',sourceTooLarge:'Each original image must be under 20 MB.',compressedTooLarge:'An image is still too large after compression.',imageReadError:'Could not read the image.',secureUploadError:'Secure photo storage failed.',invalidPhoto:'Invalid photo or larger than 350 KB.',photoSizeMismatch:'Photo size does not match.'
+      headerTitle:'Issue reports and maintenance updates',languageLabel:'Language',logout:'Log out',residenceSpace:'RESIDENT PORTAL',loginTitle:'Track an issue',loginIntro:'Residents: use the access code for your apartment. Maintenance staff and administrators: sign in with your account.',neighbor:'Resident',teamAdmin:'Staff / Admin',building:'Building',apartment:'Apartment',apartmentCode:'Apartment access code',sixChars:'At least 6 characters.',username:'Username',password:'Password',signIn:'Sign in',trackingSpace:'RESIDENT PORTAL',appTitle:'Maintenance and issue reports',newReport:'New report',close:'Close',onBehalfBuilding:'Building',onBehalfApartment:'Apartment',subject:'Subject',subjectPlaceholder:'For example: leak in the lobby',category:'Category',plumbing:'Plumbing',electricity:'Electrical',elevator:'Elevator',cleanliness:'Cleaning',landscaping:'Landscaping',security:'Security',other:'Other',description:'Description',descriptionPlaceholder:'Describe the issue and where it is…',photos:'Photos',autoCompress:'Images are compressed before upload',photoHint:'Up to 4 photos, 1600 px and 350 KB each (WebP).',submitReport:'Submit report',administration:'ADMINISTRATION',manageAccess:'Manage access',showAccounts:'Show accounts',hideAccounts:'Hide accounts',neighborAccess:'Resident access',teamAccounts:'Staff accounts',displayName:'Display name',saveName:'Save name',nameMissing:'Name required',neighborDefault:'Resident',role:'Role',technician:'Technician',administrator:'Administrator',neighborCode:'Resident code',temporaryPassword:'Temporary password',createReset:'Create / reset',recentReports:'Recent reports',allStatuses:'All statuses',statusOpen:'Open',statusProgress:'In progress',statusResolved:'Resolved',statusLabel:'Status',createdBy:'Created by',exchanges:'Updates',noComments:'No comments yet.',commentPlaceholder:'Add a comment or work update…',publish:'Post',updateStatus:'Update status',commentsCount:'{{count}} comment(s)',reportedBy:'Reported by {{name}}',emptyTickets:'No reports in this list.',accountNeighbor:'Resident',accountStaff:'Staff',disabled:'disabled',enable:'Enable',disable:'Disable',identityNeighbor:'{{name}} · apartment {{apartment}}, building {{building}}',identityStaff:'Signed in: {{name}} · {{role}}',setupError:'The service must be deployed and connected to this page before you can sign in.',networkError:'Could not connect. Check your Internet connection.',requestFailed:'The request failed (error {{status}}).',invalidOrigin:'This origin is not allowed.',invalidRequest:'Invalid request.',neighborFieldsRequired:'Building, apartment, display name and an access code of at least 6 characters are required.',tooManyAttempts:'Too many attempts. Try again in 15 minutes.',invalidNeighborLogin:'Incorrect building, apartment or access code.',invalidStaffLogin:'Incorrect username or password.',sessionExpired:'Your session has expired. Please sign in again.',loginRequired:'Please sign in to continue.',ticketFieldsRequired:'Subject, description, building and apartment are required.',invalidCategory:'Invalid category.',ticketNotFound:'Report not found.',staffOnlyComment:'Only maintenance staff or an administrator can comment.',commentRequired:'Add a comment or a photo.',staffOnlyStatus:'Only maintenance staff or an administrator can change the status.',invalidStatus:'Invalid status.',photoNotFound:'Photo not found.',photoReadError:'Could not load the photo.',codeTooShort:'The resident code must contain at least 6 characters.',staffFieldsRequired:'A username, name, role and password of at least 12 characters are required.',invalidAccountType:'Invalid account type.',cannotDisableSelf:'You cannot disable your own account.',routeNotFound:'Page not found.',serverError:'The service encountered an error.',maxFourPhotos:'Choose no more than 4 photos.',imagesOnly:'Attachments must be images.',sourceTooLarge:'Each original image must be under 20 MB.',compressedTooLarge:'An image is still too large after compression.',imageReadError:'Could not read the image.',secureUploadError:'Secure photo storage failed.',invalidPhoto:'Invalid photo or larger than 350 KB.',photoSizeMismatch:'Photo size does not match.'
     },
     ar: {
-      headerTitle:'التبليغات وتتبع الأشغال',languageLabel:'اللغة',logout:'تسجيل الخروج',residenceSpace:'فضاء الإقامة',loginTitle:'تتبّع مشكلة',loginIntro:'السكان: استخدموا رمز الدخول الخاص بالشقة. الفريق التقني والإدارة: سجّلوا الدخول بحسابكم.',neighbor:'ساكن',teamAdmin:'الفريق / الإدارة',building:'العمارة',apartment:'الشقة',apartmentCode:'رمز دخول الشقة',sixChars:'6 أحرف على الأقل.',username:'اسم المستخدم',password:'كلمة المرور',signIn:'تسجيل الدخول',trackingSpace:'فضاء التتبع',appTitle:'الأشغال والتبليغات',newReport:'تبليغ جديد',close:'إغلاق',onBehalfBuilding:'نيابة عن — العمارة',onBehalfApartment:'نيابة عن — الشقة',subject:'الموضوع',subjectPlaceholder:'مثال: تسرب ماء في مدخل العمارة',category:'الفئة',plumbing:'السباكة',electricity:'الكهرباء',elevator:'المصعد',cleanliness:'النظافة',landscaping:'المساحات الخضراء',security:'السلامة',other:'أخرى',description:'الوصف',descriptionPlaceholder:'صفوا المشكلة وموقعها…',photos:'الصور',autoCompress:'تُضغط الصور تلقائياً قبل الإرسال',photoHint:'حتى 4 صور، بدقة 1600 بكسل وبحجم 350 كيلوبايت لكل صورة (WebP).',submitReport:'إرسال التبليغ',administration:'الإدارة',manageAccess:'إدارة الحسابات',showAccounts:'عرض الحسابات',hideAccounts:'إخفاء الحسابات',neighborAccess:'حسابات السكان',teamAccounts:'حسابات الفريق',displayName:'الاسم الظاهر',role:'الدور',technician:'تقني',administrator:'مدير',neighborCode:'رمز الساكن',temporaryPassword:'كلمة مرور مؤقتة',createReset:'إنشاء / إعادة ضبط',recentReports:'أحدث التبليغات',allStatuses:'كل الحالات',statusOpen:'مفتوح',statusProgress:'قيد الإنجاز',statusResolved:'تم الحل',statusLabel:'الحالة',createdBy:'أنشأه',exchanges:'المتابعة',noComments:'لا توجد تعليقات بعد.',commentPlaceholder:'أضيفوا تعليقاً أو تقرير التدخل…',publish:'نشر',updateStatus:'تحديث الحالة',commentsCount:'{{count}} تعليق',reportedBy:'أبلغ عنه {{name}}',emptyTickets:'لا توجد تبليغات في هذه القائمة.',accountNeighbor:'ساكن',accountStaff:'الفريق',disabled:'معطّل',enable:'إعادة التفعيل',disable:'تعطيل',identityNeighbor:'الشقة {{apartment}}، العمارة {{building}}',identityStaff:'تم تسجيل الدخول: {{name}} · {{role}}',setupError:'يجب نشر الخدمة وربطها بهذه الصفحة قبل تسجيل الدخول.',networkError:'تعذّر الاتصال. تحققوا من اتصال الإنترنت.',requestFailed:'تعذّر إتمام الطلب (الخطأ {{status}}).',invalidOrigin:'هذا المصدر غير مسموح به.',invalidRequest:'الطلب غير صالح.',neighborFieldsRequired:'العمارة والشقة ورمز دخول من 6 أحرف على الأقل مطلوبة.',tooManyAttempts:'محاولات كثيرة. أعيدوا المحاولة بعد 15 دقيقة.',invalidNeighborLogin:'العمارة أو الشقة أو رمز الدخول غير صحيح.',invalidStaffLogin:'اسم المستخدم أو كلمة المرور غير صحيحة.',sessionExpired:'انتهت الجلسة. سجّلوا الدخول من جديد.',loginRequired:'يرجى تسجيل الدخول للمتابعة.',ticketFieldsRequired:'الموضوع والوصف والعمارة والشقة مطلوبة.',invalidCategory:'الفئة غير صالحة.',ticketNotFound:'التبليغ غير موجود.',staffOnlyComment:'يمكن للفريق التقني أو الإدارة فقط إضافة تعليق.',commentRequired:'أضيفوا تعليقاً أو صورة.',staffOnlyStatus:'يمكن للفريق التقني أو الإدارة فقط تغيير الحالة.',invalidStatus:'الحالة غير صالحة.',photoNotFound:'الصورة غير موجودة.',photoReadError:'تعذّر تحميل الصورة.',codeTooShort:'يجب أن يتكوّن رمز الساكن من 6 أحرف على الأقل.',staffFieldsRequired:'اسم المستخدم والاسم والدور وكلمة مرور من 12 حرفاً على الأقل مطلوبة.',invalidAccountType:'نوع الحساب غير صالح.',cannotDisableSelf:'لا يمكن تعطيل حسابك الخاص.',routeNotFound:'الصفحة غير موجودة.',serverError:'حدث خطأ في الخدمة.',maxFourPhotos:'اختاروا 4 صور كحد أقصى.',imagesOnly:'يجب أن تكون المرفقات صوراً.',sourceTooLarge:'يجب ألا يتجاوز حجم الصورة الأصلية 20 ميغابايت.',compressedTooLarge:'ما زال حجم إحدى الصور كبيراً بعد الضغط.',imageReadError:'تعذّرت قراءة الصورة.',secureUploadError:'تعذّر حفظ الصورة بشكل آمن.',invalidPhoto:'الصورة غير صالحة أو يتجاوز حجمها 350 كيلوبايت.',photoSizeMismatch:'حجم الصورة غير متطابق.'
+      headerTitle:'التبليغات وتتبع الأشغال',languageLabel:'اللغة',logout:'تسجيل الخروج',residenceSpace:'فضاء الإقامة',loginTitle:'تتبّع مشكلة',loginIntro:'السكان: استخدموا رمز الدخول الخاص بالشقة. الفريق التقني والإدارة: سجّلوا الدخول بحسابكم.',neighbor:'ساكن',teamAdmin:'الفريق / الإدارة',building:'العمارة',apartment:'الشقة',apartmentCode:'رمز دخول الشقة',sixChars:'6 أحرف على الأقل.',username:'اسم المستخدم',password:'كلمة المرور',signIn:'تسجيل الدخول',trackingSpace:'فضاء التتبع',appTitle:'الأشغال والتبليغات',newReport:'تبليغ جديد',close:'إغلاق',onBehalfBuilding:'العمارة المعنية',onBehalfApartment:'الشقة المعنية',subject:'الموضوع',subjectPlaceholder:'مثال: تسرب ماء في مدخل العمارة',category:'الفئة',plumbing:'السباكة',electricity:'الكهرباء',elevator:'المصعد',cleanliness:'النظافة',landscaping:'المساحات الخضراء',security:'السلامة',other:'أخرى',description:'الوصف',descriptionPlaceholder:'صفوا المشكلة وموقعها…',photos:'الصور',autoCompress:'تُضغط الصور تلقائياً قبل الإرسال',photoHint:'حتى 4 صور، بدقة 1600 بكسل وبحجم 350 كيلوبايت لكل صورة (WebP).',submitReport:'إرسال التبليغ',administration:'الإدارة',manageAccess:'إدارة الحسابات',showAccounts:'عرض الحسابات',hideAccounts:'إخفاء الحسابات',neighborAccess:'حسابات السكان',teamAccounts:'حسابات الفريق',displayName:'الاسم الظاهر',saveName:'حفظ الاسم',nameMissing:'الاسم مطلوب',neighborDefault:'ساكن',role:'الدور',technician:'تقني',administrator:'مدير',neighborCode:'رمز الساكن',temporaryPassword:'كلمة مرور مؤقتة',createReset:'إنشاء / إعادة ضبط',recentReports:'أحدث التبليغات',allStatuses:'كل الحالات',statusOpen:'مفتوح',statusProgress:'قيد الإنجاز',statusResolved:'تم الحل',statusLabel:'الحالة',createdBy:'أنشأه',exchanges:'المتابعة',noComments:'لا توجد تعليقات بعد.',commentPlaceholder:'أضيفوا تعليقاً أو تقرير التدخل…',publish:'نشر',updateStatus:'تحديث الحالة',commentsCount:'{{count}} تعليق',reportedBy:'أبلغ عنه {{name}}',emptyTickets:'لا توجد تبليغات في هذه القائمة.',accountNeighbor:'ساكن',accountStaff:'الفريق',disabled:'معطّل',enable:'إعادة التفعيل',disable:'تعطيل',identityNeighbor:'{{name}} · الشقة {{apartment}}، العمارة {{building}}',identityStaff:'تم تسجيل الدخول: {{name}} · {{role}}',setupError:'يجب نشر الخدمة وربطها بهذه الصفحة قبل تسجيل الدخول.',networkError:'تعذّر الاتصال. تحققوا من اتصال الإنترنت.',requestFailed:'تعذّر إتمام الطلب (الخطأ {{status}}).',invalidOrigin:'هذا المصدر غير مسموح به.',invalidRequest:'الطلب غير صالح.',neighborFieldsRequired:'العمارة والشقة والاسم الظاهر ورمز دخول من 6 أحرف على الأقل مطلوبة.',tooManyAttempts:'محاولات كثيرة. أعيدوا المحاولة بعد 15 دقيقة.',invalidNeighborLogin:'العمارة أو الشقة أو رمز الدخول غير صحيح.',invalidStaffLogin:'اسم المستخدم أو كلمة المرور غير صحيحة.',sessionExpired:'انتهت الجلسة. سجّلوا الدخول من جديد.',loginRequired:'يرجى تسجيل الدخول للمتابعة.',ticketFieldsRequired:'الموضوع والوصف والعمارة والشقة مطلوبة.',invalidCategory:'الفئة غير صالحة.',ticketNotFound:'التبليغ غير موجود.',staffOnlyComment:'يمكن للفريق التقني أو الإدارة فقط إضافة تعليق.',commentRequired:'أضيفوا تعليقاً أو صورة.',staffOnlyStatus:'يمكن للفريق التقني أو الإدارة فقط تغيير الحالة.',invalidStatus:'الحالة غير صالحة.',photoNotFound:'الصورة غير موجودة.',photoReadError:'تعذّر تحميل الصورة.',codeTooShort:'يجب أن يتكوّن رمز الساكن من 6 أحرف على الأقل.',staffFieldsRequired:'اسم المستخدم والاسم والدور وكلمة مرور من 12 حرفاً على الأقل مطلوبة.',invalidAccountType:'نوع الحساب غير صالح.',cannotDisableSelf:'لا يمكن تعطيل حسابك الخاص.',routeNotFound:'الصفحة غير موجودة.',serverError:'حدث خطأ في الخدمة.',maxFourPhotos:'اختاروا 4 صور كحد أقصى.',imagesOnly:'يجب أن تكون المرفقات صوراً.',sourceTooLarge:'يجب ألا يتجاوز حجم الصورة الأصلية 20 ميغابايت.',compressedTooLarge:'ما زال حجم إحدى الصور كبيراً بعد الضغط.',imageReadError:'تعذّرت قراءة الصورة.',secureUploadError:'تعذّر حفظ الصورة بشكل آمن.',invalidPhoto:'الصورة غير صالحة أو يتجاوز حجمها 350 كيلوبايت.',photoSizeMismatch:'حجم الصورة غير متطابق.'
     }
   };
 
@@ -67,6 +68,78 @@
   messages.fr.saveUpdate = 'Publier la mise à jour';
   messages.en.saveUpdate = 'Publish update';
   messages.ar.saveUpdate = 'نشر التحديث';
+  messages.fr.exportExcel = 'Exporter Excel (.xlsx)';
+  messages.en.exportExcel = 'Export Excel (.xlsx)';
+  messages.ar.exportExcel = 'تصدير Excel (.xlsx)';
+  messages.fr.exportError = 'Impossible de générer l’export.';
+  messages.en.exportError = 'Could not create the export.';
+  messages.ar.exportError = 'تعذّر إنشاء ملف التصدير.';
+  messages.fr.exportProgress = 'Préparation du classeur…';
+  messages.en.exportProgress = 'Preparing workbook…';
+  messages.ar.exportProgress = 'جارٍ إعداد ملف Excel…';
+  messages.fr.exportReportsSheet = 'Signalements';
+  messages.en.exportReportsSheet = 'Reports';
+  messages.ar.exportReportsSheet = 'التبليغات';
+  messages.fr.exportPhotosSheet = 'Photos';
+  messages.en.exportPhotosSheet = 'Photos';
+  messages.ar.exportPhotosSheet = 'الصور';
+  messages.fr.excelReference = 'Référence';
+  messages.en.excelReference = 'Reference';
+  messages.ar.excelReference = 'المرجع';
+  messages.fr.excelLocation = 'Emplacement';
+  messages.en.excelLocation = 'Location';
+  messages.ar.excelLocation = 'الموقع';
+  messages.fr.excelCreated = 'Créé le';
+  messages.en.excelCreated = 'Created';
+  messages.ar.excelCreated = 'تاريخ الإنشاء';
+  messages.fr.excelUpdated = 'Dernière mise à jour';
+  messages.en.excelUpdated = 'Last updated';
+  messages.ar.excelUpdated = 'آخر تحديث';
+  messages.fr.excelResolved = 'Résolu le';
+  messages.en.excelResolved = 'Resolved';
+  messages.ar.excelResolved = 'تاريخ الحل';
+  messages.fr.excelInterventions = 'Historique des interventions';
+  messages.en.excelInterventions = 'Intervention history';
+  messages.ar.excelInterventions = 'سجل التدخلات';
+  messages.fr.excelPhotoCount = 'Nombre de photos';
+  messages.en.excelPhotoCount = 'Photo count';
+  messages.ar.excelPhotoCount = 'عدد الصور';
+  messages.fr.excelTicket = 'Signalement';
+  messages.en.excelTicket = 'Report';
+  messages.ar.excelTicket = 'التبليغ';
+  messages.fr.excelContext = 'Type de photo';
+  messages.en.excelContext = 'Photo type';
+  messages.ar.excelContext = 'نوع الصورة';
+  messages.fr.excelAuthor = 'Ajoutée par';
+  messages.en.excelAuthor = 'Added by';
+  messages.ar.excelAuthor = 'أضافها';
+  messages.fr.excelDate = 'Date';
+  messages.en.excelDate = 'Date';
+  messages.ar.excelDate = 'التاريخ';
+  messages.fr.excelPhoto = 'Photo intégrée';
+  messages.en.excelPhoto = 'Embedded photo';
+  messages.ar.excelPhoto = 'صورة مرفقة';
+  messages.fr.photoTicket = 'Signalement';
+  messages.en.photoTicket = 'Report';
+  messages.ar.photoTicket = 'التبليغ';
+  messages.fr.photoIntervention = 'Intervention';
+  messages.en.photoIntervention = 'Intervention';
+  messages.ar.photoIntervention = 'التدخل';
+  messages.fr.photoUnavailable = 'Image indisponible';
+  messages.en.photoUnavailable = 'Image unavailable';
+  messages.ar.photoUnavailable = 'الصورة غير متاحة';
+  messages.fr.takePhoto = 'Prendre une photo';
+  messages.en.takePhoto = 'Take a photo';
+  messages.ar.takePhoto = 'التقاط صورة';
+  messages.fr.choosePhoto = 'Choisir une photo';
+  messages.en.choosePhoto = 'Choose a photo';
+  messages.ar.choosePhoto = 'اختيار صورة';
+  messages.fr.selectedPhotos = '{{count}} photo(s) sélectionnée(s)';
+  messages.en.selectedPhotos = '{{count}} photo(s) selected';
+  messages.ar.selectedPhotos = 'الصور المحددة: {{count}}';
+  messages.fr.commonAreas = 'Parties communes';
+  messages.en.commonAreas = 'Common areas';
+  messages.ar.commonAreas = 'الأجزاء المشتركة';
 
   function t(key, values = {}) {
     let text = messages[state.lang]?.[key] || messages.fr[key] || key;
@@ -164,15 +237,105 @@
     state.token = '';
     state.user = null;
     state.tickets = [];
+    state.photoFiles = {ticket:[],comment:[]};
     state.openTicketId = null;
     sessionStorage.removeItem('repairs-session');
     $('appView').classList.add('hidden');
     $('loginView').classList.remove('hidden');
     $('logout').classList.add('hidden');
   });
-  $('newTicket').addEventListener('click', () => $('ticketFormPanel').classList.remove('hidden'));
+  $('newTicket').addEventListener('click', () => {
+    $('ticketFormPanel').classList.remove('hidden');
+    state.photoFiles.ticket = [];
+    updatePhotoCount('ticket');
+  });
+  bindPhotoPicker($('ticketFormPanel'));
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => $(button.dataset.close).classList.add('hidden')));
   $('statusFilter').addEventListener('change', renderTickets);
+  $('exportExcel').addEventListener('click', async () => {
+    const button = $('exportExcel');
+    try {
+      button.disabled = true;
+      button.textContent = t('exportProgress');
+      const headers = new Headers({Authorization:`Bearer ${state.token}`});
+      const response = await fetch(API + '/api/admin/export-data', {headers});
+      if (!response.ok) throw new Error(t('exportError'));
+      const {tickets} = await response.json();
+      if (!window.ExcelJS) throw new Error(t('exportError'));
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'Miftah Al Bahr';
+      workbook.created = new Date();
+      const reportSheet = workbook.addWorksheet(t('exportReportsSheet'), {views:[{state:'frozen', ySplit:1}]});
+      const headersByKey = [
+        ['reference','excelReference',38],['subject','subject',34],['category','category',20],
+        ['description','description',55],['location','excelLocation',24],['status','statusLabel',18],
+        ['creator','createdBy',24],['created','excelCreated',22],['updated','excelUpdated',22],
+        ['resolved','excelResolved',22],['interventions','excelInterventions',58],['photoCount','excelPhotoCount',16]
+      ];
+      reportSheet.columns = headersByKey.map(([key,label,width]) => ({header:t(label),key,width}));
+      for (const ticket of tickets) {
+        const updates = (ticket.comments || []).map(comment => `${comment.created_at} — ${comment.author_name}: ${comment.body}`).join('\n');
+        const photoCount = (ticket.photos || []).length + (ticket.comments || []).reduce((sum,comment) => sum + (comment.photos || []).length,0);
+        reportSheet.addRow({
+          reference:ticket.id, subject:ticket.title, category:t(categoryKeys[ticket.category] || 'other'),
+          description:ticket.description, location:ticketLocation(ticket),
+          status:t(statusKeys[ticket.status] || 'statusOpen'), creator:ticket.created_by_name,
+          created:excelDate(ticket.created_at), updated:excelDate(ticket.updated_at),
+          resolved:excelDate(ticket.resolved_at), interventions:updates, photoCount
+        });
+      }
+      styleExportSheet(reportSheet, headersByKey.length, [4,11], [8,9,10]);
+
+      const photoSheet = workbook.addWorksheet(t('exportPhotosSheet'), {views:[{state:'frozen', ySplit:1}]});
+      const photoHeaders = [t('excelReference'),t('excelTicket'),t('excelLocation'),t('excelContext'),t('excelAuthor'),t('excelDate'),t('excelPhoto')];
+      photoSheet.columns = [{width:38},{width:34},{width:24},{width:22},{width:24},{width:22},{width:19}];
+      photoSheet.addRow(photoHeaders);
+      const photoRows = [];
+      for (const ticket of tickets) {
+        for (const photo of ticket.photos || []) photoRows.push({ticket,photo,context:t('photoTicket'),author:ticket.created_by_name});
+        for (const comment of ticket.comments || []) for (const photo of comment.photos || []) photoRows.push({ticket,photo,context:t('photoIntervention'),author:comment.author_name});
+      }
+      for (const item of photoRows) {
+        const row = photoSheet.addRow([item.ticket.id,item.ticket.title,ticketLocation(item.ticket),item.context,item.author,excelDate(item.photo.created_at),t('excelPhoto')]);
+        row.alignment = {vertical:'middle',wrapText:true};
+      }
+      styleExportSheet(photoSheet, photoHeaders.length, [2,3,4,5], [6], 66);
+      for (let start=0; start<photoRows.length; start+=3) {
+        await Promise.all(photoRows.slice(start,start+3).map(async (item,index) => {
+          const row = photoSheet.getRow(start+index+2);
+          try {
+            const imageResponse = await fetch(API + `/api/photos/${encodeURIComponent(item.photo.id)}`, {headers});
+            if (!imageResponse.ok) throw new Error('Photo indisponible');
+            const imageBlob = await imageResponse.blob();
+            const bitmap = await createImageBitmap(imageBlob);
+            const scale = Math.min(1, 480 / Math.max(bitmap.width,bitmap.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1,Math.round(bitmap.width*scale));
+            canvas.height = Math.max(1,Math.round(bitmap.height*scale));
+            const context = canvas.getContext('2d');
+            context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+            bitmap.close();
+            const base64 = canvas.toDataURL('image/jpeg',0.8);
+            const imageId = workbook.addImage({base64,extension:'jpeg'});
+            photoSheet.addImage(imageId,{tl:{col:6,row:row.number-1},ext:{width:112,height:64}});
+          } catch {
+            row.getCell(7).value = t('photoUnavailable');
+          }
+        }));
+      }
+      const output = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([output], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `signalements-${new Date().toISOString().slice(0,10)}.xlsx`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch { alert(t('exportError')); }
+    finally { button.disabled = false; button.textContent = t('exportExcel'); }
+  });
   $('toggleAccounts').addEventListener('click', () => {
     $('accounts').classList.toggle('hidden');
     $('toggleAccounts').textContent = $('accounts').classList.contains('hidden') ? t('showAccounts') : t('hideAccounts');
@@ -188,7 +351,7 @@
     $('accountBuilding').required = type === 'neighbor';
     $('accountApartment').required = type === 'neighbor';
     $('accountUsername').required = type === 'staff';
-    $('accountDisplayName').required = type === 'staff';
+    $('accountDisplayName').required = true;
     $('accountRole').required = type === 'staff';
     $('accountSecret').minLength = type === 'staff' ? 12 : 6;
     updateAccountFormLanguage();
@@ -204,7 +367,7 @@
     $('accountError').textContent = '';
     try {
       const body = state.accountType === 'neighbor'
-        ? {type:'neighbor', building:$('accountBuilding').value, apartment:$('accountApartment').value, code:$('accountSecret').value}
+        ? {type:'neighbor', building:$('accountBuilding').value, apartment:$('accountApartment').value, display_name:$('accountDisplayName').value, code:$('accountSecret').value}
         : {type:'staff', username:$('accountUsername').value, display_name:$('accountDisplayName').value, role:$('accountRole').value, password:$('accountSecret').value};
       await api('/api/admin/accounts', {method:'POST', body:JSON.stringify(body)});
       event.target.reset();
@@ -218,19 +381,42 @@
     const button = event.submitter;
     button.disabled = true;
     try {
-      const photos = await compressFiles($('ticketPhotos').files);
+      const photos = await compressFiles(state.photoFiles.ticket);
       const body = {title:$('title').value, category:$('category').value, description:$('description').value, photos};
-      if (state.user.role === 'admin') {
+      if (state.user.role !== 'neighbor') {
         body.building = $('reportedBuilding').value;
         body.apartment = $('reportedApartment').value;
       }
       await api('/api/tickets', {method:'POST', body:JSON.stringify(body)});
       event.target.reset();
+      state.photoFiles.ticket = [];
+      updatePhotoCount('ticket');
       $('ticketFormPanel').classList.add('hidden');
       await loadTickets();
     } catch (error) { $('ticketError').textContent = error.message; }
     finally { button.disabled = false; }
   });
+
+  function bindPhotoPicker(root) {
+    root.querySelectorAll('[data-photo-open]').forEach(button => button.addEventListener('click', () => $(button.dataset.photoOpen).click()));
+    root.querySelectorAll('input[data-photo-key]').forEach(input => input.addEventListener('change', () => {
+      const key = input.dataset.photoKey;
+      const chosen = [...input.files];
+      if (state.photoFiles[key].length + chosen.length > 4) {
+        alert(t('maxFourPhotos'));
+        input.value = '';
+        return;
+      }
+      state.photoFiles[key].push(...chosen);
+      input.value = '';
+      updatePhotoCount(key);
+    }));
+  }
+
+  function updatePhotoCount(key) {
+    const count = $(key === 'ticket' ? 'ticketPhotoCount' : 'commentPhotoCount');
+    if (count) count.textContent = state.photoFiles[key].length ? t('selectedPhotos',{count:state.photoFiles[key].length}) : '';
+  }
 
   async function compressFiles(fileList) {
     const files = [...fileList];
@@ -263,9 +449,42 @@
     return output;
   }
 
+  function excelDate(value) {
+    if (!value) return null;
+    const normalized = String(value).includes('T') ? String(value) : `${String(value).replace(' ','T')}Z`;
+    const date = new Date(normalized);
+    return Number.isNaN(date.getTime()) ? String(value) : date;
+  }
+
+  function styleExportSheet(sheet, columnCount, wrapColumns, dateColumns = [8,9,10], bodyRowHeight = 54) {
+    sheet.autoFilter = {from:{row:1,column:1},to:{row:1,column:columnCount}};
+    const header = sheet.getRow(1);
+    header.height = 30;
+    header.eachCell({includeEmpty:true}, cell => {
+      cell.fill = {type:'pattern',pattern:'solid',fgColor:{argb:'FF103F70'}};
+      cell.font = {bold:true,color:{argb:'FFFFFFFF'},size:11};
+      cell.alignment = {vertical:'middle',horizontal:'left',wrapText:true};
+      cell.border = {bottom:{style:'medium',color:{argb:'FF087F88'}}};
+    });
+    sheet.eachRow({includeEmpty:false}, (row,rowNumber) => {
+      if (rowNumber === 1) return;
+      row.alignment = {vertical:'top',wrapText:true};
+      row.height = bodyRowHeight;
+      row.eachCell({includeEmpty:true}, cell => {
+        cell.fill = {type:'pattern',pattern:'solid',fgColor:{argb:rowNumber%2?'FFF0F5F8':'FFFFFFFF'}};
+        cell.border = {bottom:{style:'hair',color:{argb:'FFDCE6ED'}}};
+      });
+      for (const column of wrapColumns) row.getCell(column).alignment = {vertical:'top',wrapText:true};
+      for (const column of dateColumns) row.getCell(column).numFmt = 'dd/mm/yyyy hh:mm';
+      const status = row.getCell(6);
+      const statusColors = {'À traiter':'FFFFF0C2','Open':'FFFFF0C2','مفتوح':'FFFFF0C2','En cours':'FFDDEEFF','In progress':'FFDDEEFF','قيد الإنجاز':'FFDDEEFF','Résolu':'FFDDF2E5','Resolved':'FFDDF2E5','تم الحل':'FFDDF2E5'};
+      if (statusColors[String(status.value)]) status.fill = {type:'pattern',pattern:'solid',fgColor:{argb:statusColors[String(status.value)]}};
+    });
+  }
+
   function renderIdentity() {
     if (state.user.role === 'neighbor') {
-      $('identity').textContent = t('identityNeighbor', {apartment:state.user.apartment, building:state.user.building});
+      $('identity').textContent = t('identityNeighbor', {name:state.user.display_name || t('neighborDefault'), apartment:state.user.apartment, building:state.user.building});
     } else {
       $('identity').textContent = t('identityStaff', {name:state.user.display_name, role:t(roleKeys[state.user.role] || 'technician')});
     }
@@ -276,8 +495,12 @@
     $('logout').classList.remove('hidden');
     renderIdentity();
     const isAdmin = state.user.role === 'admin';
+    $('exportExcel').classList.toggle('hidden', !isAdmin);
+    const isStaff = state.user.role !== 'neighbor';
     $('adminPanel').classList.toggle('hidden', !isAdmin);
-    document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+    document.querySelectorAll('.staff-report-target').forEach(el => el.classList.toggle('hidden', !isStaff));
+    $('reportedBuilding').required = isStaff;
+    $('reportedApartment').required = isStaff;
     await loadTickets();
     if (isAdmin && !$('accounts').classList.contains('hidden')) await loadAccounts();
   }
@@ -295,7 +518,7 @@
     $('ticketList').innerHTML = list.length ? list.map(ticket => `
       <article class="ticket-card" tabindex="0" role="button" data-ticket="${escape(ticket.id)}" aria-label="${escape(ticket.title)}">
         <div class="ticket-card-head"><div><h3>${escape(ticket.title)}</h3>
-          <div class="meta"><span>${escape(t(categoryKeys[ticket.category] || 'other'))}</span><span>·</span><span>${escape(ticket.building)} / ${escape(ticket.apartment)}</span><span>·</span><span>${new Date(ticket.created_at).toLocaleDateString(locale[state.lang])}</span></div>
+          <div class="meta"><span>${escape(t(categoryKeys[ticket.category] || 'other'))}</span><span>·</span><span>${escape(ticketLocation(ticket))}</span><span>·</span><span>${new Date(ticket.created_at).toLocaleDateString(locale[state.lang])}</span></div>
         </div><span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status] || 'statusOpen'))}</span></div>
         <p>${escape(ticket.description)}</p>
         <div class="meta"><span>${escape(t('commentsCount', {count:Number(ticket.comment_count)||0}))}</span><span>·</span><span>${escape(t('reportedBy', {name:ticket.created_by_name}))}</span></div>
@@ -304,6 +527,12 @@
       el.addEventListener('click', () => openTicket(el.dataset.ticket));
       el.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openTicket(el.dataset.ticket); } });
     });
+  }
+
+  function ticketLocation(ticket) {
+    return String(ticket.building) === '0' && String(ticket.apartment) === '0'
+      ? t('commonAreas')
+      : `${ticket.building} / ${ticket.apartment}`;
   }
 
   function revokePrivatePhotoUrls(root = $('ticketDetail')) {
@@ -340,6 +569,7 @@
   }
   $('detailDialog').addEventListener('close', () => {
     revokePrivatePhotoUrls();
+    state.photoFiles.comment = [];
     state.openTicketId = null;
   });
 
@@ -351,24 +581,26 @@
       revokePrivatePhotoUrls();
       const photoMarkup = items => items.map(photo => `<img data-photo-url="${escape(photo.url)}" alt="${escape(t('photos'))}" loading="lazy">`).join('');
       $('ticketDetail').innerHTML = `
-        <p class="eyebrow">${escape(t(categoryKeys[ticket.category] || 'other'))} · ${escape(ticket.building)} / ${escape(ticket.apartment)}</p>
+        <p class="eyebrow">${escape(t(categoryKeys[ticket.category] || 'other'))} · ${escape(ticketLocation(ticket))}</p>
         <h2>${escape(ticket.title)}</h2>
         <p class="meta">${escape(t('statusLabel'))} : <span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status] || 'statusOpen'))}</span> · ${escape(t('createdBy'))} ${escape(ticket.created_by_name)} · ${new Date(ticket.created_at).toLocaleString(locale[state.lang])}</p>
         <p class="detail-description">${escape(ticket.description)}</p>
         <div class="photo-grid">${photoMarkup(photos)}</div>
         <h3>${escape(t('exchanges'))}</h3>
         <div>${comments.map(comment => `<article class="comment"><strong>${escape(comment.author_name)} · ${escape(t(roleKeys[comment.author_role] || 'neighbor'))}</strong><small> — ${new Date(comment.created_at).toLocaleString(locale[state.lang])}</small><p>${escape(comment.body)}</p><div class="photo-grid">${photoMarkup(comment.photos || [])}</div></article>`).join('') || `<p class="muted">${escape(t('noComments'))}</p>`}</div>
-        ${isStaff ? `<form id="commentForm" class="actions"><textarea id="commentBody" maxlength="2000" placeholder="${escape(t('commentPlaceholder'))}"></textarea><label class="file-action"><span>${escape(t('photos'))}</span><input id="commentPhotos" type="file" accept="image/*" multiple></label><label class="status-action"><span>${escape(t('statusLabel'))}</span><select id="ticketStatus"><option value="open" ${ticket.status==='open'?'selected':''}>${escape(t('statusOpen'))}</option><option value="in_progress" ${ticket.status==='in_progress'?'selected':''}>${escape(t('statusProgress'))}</option><option value="resolved" ${ticket.status==='resolved'?'selected':''}>${escape(t('statusResolved'))}</option></select></label><button class="button primary">${escape(t('saveUpdate'))}</button></form>` : ''}`;
+        ${isStaff ? `<form id="commentForm" class="actions"><textarea id="commentBody" maxlength="2000" placeholder="${escape(t('commentPlaceholder'))}"></textarea><div class="photo-picker comment-photo-picker"><button class="button secondary" type="button" data-photo-open="commentCamera">${escape(t('takePhoto'))}</button><button class="button secondary" type="button" data-photo-open="commentGallery">${escape(t('choosePhoto'))}</button><input id="commentCamera" class="photo-source" data-photo-key="comment" type="file" accept="image/*" capture="environment"><input id="commentGallery" class="photo-source" data-photo-key="comment" type="file" accept="image/*" multiple><small id="commentPhotoCount" class="photo-count"></small></div><label class="status-action"><span>${escape(t('statusLabel'))}</span><select id="ticketStatus"><option value="open" ${ticket.status==='open'?'selected':''}>${escape(t('statusOpen'))}</option><option value="in_progress" ${ticket.status==='in_progress'?'selected':''}>${escape(t('statusProgress'))}</option><option value="resolved" ${ticket.status==='resolved'?'selected':''}>${escape(t('statusResolved'))}</option></select></label><button class="button primary">${escape(t('saveUpdate'))}</button></form>` : ''}`;
       if (!$('detailDialog').open) $('detailDialog').showModal();
       loadPrivatePhotos();
       if (isStaff) {
+        bindPhotoPicker($('commentForm'));
         $('commentForm').addEventListener('submit', async event => {
           event.preventDefault();
           const submitButton = event.submitter;
           submitButton.disabled = true;
           try {
-            const files = await compressFiles($('commentPhotos').files);
+            const files = await compressFiles(state.photoFiles.comment);
             await api(`/api/tickets/${encodeURIComponent(id)}/comments`, {method:'POST', body:JSON.stringify({body:$('commentBody').value, photos:files, status:$('ticketStatus').value})});
+            state.photoFiles.comment = [];
             await loadTickets();
             await openTicket(id);
           } catch (error) { alert(error.message); }
@@ -383,10 +615,18 @@
       const {accounts} = await api('/api/admin/accounts');
       $('accountList').innerHTML = accounts.map(account => {
         const type = account.type === 'neighbor' ? t('accountNeighbor') : t('accountStaff');
-        const name = account.display_name || `${account.building} / ${account.apartment}`;
+        const name = account.display_name || (account.type === 'neighbor' ? t('nameMissing') : `${account.building} / ${account.apartment}`);
         const enabled = Boolean(account.enabled);
-        return `<div class="account-row"><span><b>${escape(name)}</b><small> · ${escape(type)}${enabled ? '' : ` · ${escape(t('disabled'))}`}</small></span><button data-account-id="${escape(account.id)}" data-type="${escape(account.type)}" data-enabled="${enabled}">${escape(t(enabled ? 'disable' : 'enable'))}</button></div>`;
+        const location = account.type === 'neighbor' ? ` · ${escape(account.building)} / ${escape(account.apartment)}` : '';
+        return `<div class="account-row"><span><b>${escape(name)}</b><small>${location} · ${escape(type)}${enabled ? '' : ` · ${escape(t('disabled'))}`}</small></span><span class="account-actions">${account.type === 'neighbor' ? `<input aria-label="${escape(t('displayName'))}" data-name-id="${escape(account.id)}" value="${escape(account.display_name || '')}" maxlength="100"><button data-save-name="${escape(account.id)}">${escape(t('saveName'))}</button>` : ''}<button data-account-id="${escape(account.id)}" data-type="${escape(account.type)}" data-enabled="${enabled}">${escape(t(enabled ? 'disable' : 'enable'))}</button></span></div>`;
       }).join('') || `<p class="muted">${escape(t('emptyAccounts'))}</p>`;
+      document.querySelectorAll('[data-save-name]').forEach(button => button.addEventListener('click', async () => {
+        const input = document.querySelector(`[data-name-id="${CSS.escape(button.dataset.saveName)}"]`);
+        try {
+          await api(`/api/admin/accounts/${encodeURIComponent(button.dataset.saveName)}`, {method:'PATCH', body:JSON.stringify({type:'neighbor', display_name:input.value})});
+          await loadAccounts();
+        } catch (error) { $('accountError').textContent = error.message; }
+      }));
       document.querySelectorAll('[data-account-id]').forEach(button => button.addEventListener('click', async () => {
         try {
           await api(`/api/admin/accounts/${encodeURIComponent(button.dataset.accountId)}`, {method:'PATCH', body:JSON.stringify({enabled:button.dataset.enabled !== 'true', type:button.dataset.type})});

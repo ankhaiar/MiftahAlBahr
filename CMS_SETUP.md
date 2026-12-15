@@ -1,15 +1,11 @@
-# Miftah Al Bahr CMS setup
+# Administration du portail
 
-The website is static and can be served by GitHub Pages. Decap CMS has been added at /admin/ with GitHub backend and content forms for sections and news.
+La page d’accueil est `index.html`. Les sections du portail sont enregistrées dans la base Cloudflare D1 `miftah-repairs-db` et peuvent être gérées depuis `portal-admin.html`.
 
-## Important security prerequisite
+Connecte-toi avec le compte administrateur déjà utilisé pour les signalements. Depuis l’administration, tu peux ajouter, modifier, activer, suspendre ou supprimer une section. Les titres et descriptions sont saisis en français, anglais et arabe. Une section renvoie à une page existante ou à une URL HTTPS; son image est facultative.
 
-Decap CMS GitHub backend requires an OAuth authentication server. GitHub Pages does not run OAuth server code. Set up a trusted OAuth provider and add its URL as backend.base_url in admin/config.yml. Do not put GitHub client secrets, personal access tokens, or passwords into this repository or frontend JavaScript. Restrict GitHub repository write access to the intended administrators.
+## Base de données
 
-Until OAuth is configured, the CMS editor cannot log in and publish. The public website and existing report remain usable.
+Pour une nouvelle installation, après `database/repairs.sql`, exécuter également `database/portal-sections.sql`. Cette migration crée la table des sections et insère les liens de départ vers les signalements, le suivi des travaux, la galerie, l’organisation, les informations et le vote.
 
-## Publishing
-
-In repository Settings > Pages, choose Deploy from a branch, main, / (root). The report remains at /MiftahAlBahr/ and the community homepage is at /MiftahAlBahr/home.html until you choose to switch the root homepage. After OAuth is configured, use /MiftahAlBahr/admin/ to manage sections and news.
-
-New section cards can point to existing HTML pages or external links. Creating a card does not automatically generate a new HTML page. Images uploaded in the CMS will be stored in uploads/.
+Le Worker API doit autoriser l’origine GitHub Pages `https://ankhaiar.github.io` dans `ALLOWED_ORIGINS`.

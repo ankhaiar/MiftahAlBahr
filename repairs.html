@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#103f70">
   <title>Signalements | Miftah Al Bahr</title>
-  <link rel="stylesheet" href="repairs.css?v=20261214-photos-update">
+  <link rel="stylesheet" href="repairs.css?v=20261214-camera-gallery">
 </head>
 <body>
   <header class="topbar">
@@ -54,8 +54,8 @@
       <section id="ticketFormPanel" class="panel hidden">
         <div class="panel-head"><h2 data-i18n="newReport">Nouveau signalement</h2><button type="button" class="icon" data-close="ticketFormPanel" data-i18n-aria="close" aria-label="Fermer">×</button></div>
         <form id="ticketForm" class="form-grid">
-          <label class="admin-only hidden"><span data-i18n="onBehalfBuilding">Au nom de — immeuble</span><input id="reportedBuilding" maxlength="40"></label>
-          <label class="admin-only hidden"><span data-i18n="onBehalfApartment">Au nom de — appartement</span><input id="reportedApartment" maxlength="40"></label>
+          <label class="staff-report-target hidden"><span data-i18n="onBehalfBuilding">Immeuble concerné</span><input id="reportedBuilding" maxlength="40"></label>
+          <label class="staff-report-target hidden"><span data-i18n="onBehalfApartment">Appartement concerné</span><input id="reportedApartment" maxlength="40"></label>
           <label><span data-i18n="subject">Sujet</span><input id="title" maxlength="120" data-i18n-placeholder="subjectPlaceholder" placeholder="Ex. Fuite d’eau dans le hall" required></label>
           <label><span data-i18n="category">Catégorie</span>
             <select id="category">
@@ -69,7 +69,7 @@
             </select>
           </label>
           <label class="full"><span data-i18n="description">Description</span><textarea id="description" rows="4" maxlength="3000" data-i18n-placeholder="descriptionPlaceholder" placeholder="Décrivez le problème et son emplacement…" required></textarea></label>
-          <label class="full"><span><span data-i18n="photos">Photos</span> <span class="muted" data-i18n="autoCompress">Compression automatique avant envoi</span></span><input id="ticketPhotos" type="file" accept="image/*" multiple><small data-i18n="photoHint">Jusqu’à 4 photos, 1600 px et 350 Ko chacune (WebP).</small></label>
+          <div class="full photo-field"><span class="field-label"><span data-i18n="photos">Photos</span> <span class="muted" data-i18n="autoCompress">Compression automatique avant envoi</span></span><div class="photo-picker"><button class="button secondary" type="button" data-photo-open="ticketCamera" data-i18n="takePhoto">Prendre une photo</button><button class="button secondary" type="button" data-photo-open="ticketGallery" data-i18n="choosePhoto">Choisir une photo</button><input id="ticketCamera" class="photo-source" data-photo-key="ticket" type="file" accept="image/*" capture="environment"><input id="ticketGallery" class="photo-source" data-photo-key="ticket" type="file" accept="image/*" multiple></div><small id="ticketPhotoCount" class="photo-count"></small><small data-i18n="photoHint">Jusqu’à 4 photos, 1600 px et 350 Ko chacune (WebP).</small></div>
           <p id="ticketError" class="error full" role="alert"></p>
           <button class="button primary full" type="submit" data-i18n="submitReport">Envoyer le signalement</button>
         </form>
@@ -82,8 +82,8 @@
           <form id="accountForm" class="form-grid compact">
             <label class="account-neighbor"><span data-i18n="building">Immeuble</span><input id="accountBuilding" maxlength="40"></label>
             <label class="account-neighbor"><span data-i18n="apartment">Appartement</span><input id="accountApartment" maxlength="40"></label>
+            <label><span data-i18n="displayName">Nom affiché</span><input id="accountDisplayName" maxlength="100"></label>
             <label class="account-staff hidden"><span data-i18n="username">Identifiant</span><input id="accountUsername" maxlength="48" autocomplete="off"></label>
-            <label class="account-staff hidden"><span data-i18n="displayName">Nom affiché</span><input id="accountDisplayName" maxlength="100"></label>
             <label class="account-staff hidden"><span data-i18n="role">Rôle</span><select id="accountRole"><option value="technician" data-i18n="technician">Technicien</option><option value="admin" data-i18n="administrator">Administrateur</option></select></label>
             <label id="accountSecretWrap"><span id="accountSecretLabel" data-i18n="neighborCode">Code voisin</span><input id="accountSecret" type="password" autocomplete="new-password" minlength="6"><small id="accountSecretHint" data-i18n="sixChars">6 caractères minimum.</small></label>
             <button class="button primary" type="submit" data-i18n="createReset">Créer / réinitialiser</button>
@@ -94,6 +94,7 @@
       </section>
 
       <div class="list-head"><h2 data-i18n="recentReports">Signalements récents</h2>
+        <button id="exportExcel" class="button secondary hidden" type="button" data-i18n="exportExcel">Exporter vers Excel</button>
         <select id="statusFilter" aria-label="Filtrer par statut">
           <option value="" data-i18n="allStatuses">Tous les statuts</option>
           <option value="open" data-i18n="statusOpen">À traiter</option>
@@ -106,6 +107,7 @@
   </main>
 
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
-  <script src="repairs.js?v=20261214-photos-update" defer></script>
+  <script src="vendor/exceljs.min.js?v=4.4.0" defer></script>
+  <script src="repairs.js?v=20261214-camera-gallery" defer></script>
 </body>
 </html>

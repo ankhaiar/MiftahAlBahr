@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS repair_neighbors (
   id TEXT PRIMARY KEY,
   building TEXT NOT NULL,
   apartment TEXT NOT NULL,
+  display_name TEXT NOT NULL DEFAULT '',
   code_salt TEXT NOT NULL,
   code_hash TEXT NOT NULL,
   enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),

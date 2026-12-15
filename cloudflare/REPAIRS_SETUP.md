@@ -7,18 +7,19 @@ L’interface `repairs.html` utilise le Worker `miftah-repairs-api`, D1 (`DB`) e
 Les variables `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` et `CLOUDINARY_API_SECRET` sont injectées dans l’environnement. Ne jamais afficher ces valeurs ni les committer.
 
 1. Créer la base D1 `miftah-repairs-db` et lier son identifiant dans `wrangler.toml` sous le binding `DB`.
-2. Initialiser la base avec `npx wrangler d1 execute miftah-repairs-db --remote --file=database/repairs.sql`.
+2. Initialiser la base avec `npx wrangler d1 execute miftah-repairs-db --remote --file=database/repairs.sql`, puis ajouter les rubriques du portail avec `database/portal-sections.sql`.
 3. Définir les trois variables Cloudinary côté Worker avec `npx wrangler secret put CLOUDINARY_CLOUD_NAME`, puis répéter pour `CLOUDINARY_API_KEY` et `CLOUDINARY_API_SECRET`. Saisir les valeurs à l’invite; ne pas les mettre dans `wrangler.toml`.
-4. Garder `ALLOWED_ORIGINS` synchronisé avec l’origine de l’interface publiée.
+4. Garder `ALLOWED_ORIGINS` synchronisé avec l’origine de l’interface publiée; ajouter `https://ankhaiar.github.io` pour l’accueil GitHub Pages et son administration.
 5. Déployer l’API avec `npx wrangler deploy --config wrangler.toml`.
 6. Créer le premier admin en exécutant `node cloudflare/bootstrap-repairs-admin.mjs` depuis la racine du dépôt. Le mot de passe est saisi sans écho et envoyé à D1 seulement sous forme PBKDF2-SHA256 avec sel aléatoire.
-7. Déployer seulement l’interface du portail avec `npx wrangler deploy --config wrangler.static.toml`. Les fichiers publiés sont `index.html`, `home.html`, `repairs.html`, `repairs.css` et `repairs.js` dans `cloudflare/repairs-site/`; les autres fichiers du dépôt ne sont pas exposés.
+7. Déployer seulement l’interface du portail avec `npx wrangler deploy --config wrangler.static.toml`. Les fichiers publiés sont ceux de `cloudflare/repairs-site/`; les autres fichiers du dépôt ne sont pas exposés.
 
 ## Sécurité et limites
 
 - Les codes voisins et mots de passe passent par six étapes PBKDF2-SHA256 de 100 000 itérations chacune (Cloudflare limite chaque étape à 100 000); sessions opaques hachées dans D1, expiration 12 h, verrouillage 15 min après 8 échecs.
 - Le code d’accès voisin accepte au moins 6 caractères; les mots de passe de l’équipe exigent toujours au moins 12 caractères.
-- Les voisins n’accèdent qu’aux tickets de leur immeuble/appartement. Techniciens et admin peuvent commenter, joindre des photos et changer le statut. Seul l’admin gère les comptes; l’admin peut aussi créer un ticket pour un voisin.
+- Les voisins voient les tickets de tous les appartements de leur immeuble et les tickets `0 / 0` des parties communes. Techniciens et admin peuvent commenter, joindre des photos et changer le statut. Seul l’admin gère les comptes; l’admin peut aussi créer un ticket pour un voisin.
 - Dans le détail d’un ticket, commentaire, photos et statut sont enregistrés avec une seule action. Les photos privées sont chargées par une requête authentifiée avant affichage.
+- Le bouton d’export admin crée un classeur `.xlsx` formaté avec les signalements et l’historique des interventions. Une deuxième feuille intègre les photos en vignettes; elles sont téléchargées après contrôle de session admin et réduites pour le classeur.
 - Photos limitées à 4 par envoi, 1600 px et 350 Ko chacune. Elles ne sont pas livrées par URL publique permanente; le Worker vérifie l’accès au ticket et relaie un téléchargement Cloudinary privé.
 - Configurez Cloudinary pour ne jamais exposer ces images par des URLs publiques. L’application ne conserve pas de numéro de téléphone et n’envoie aucun SMS/WhatsApp.

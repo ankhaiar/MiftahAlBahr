@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0e5268">
+  <title>Administration du portail | Miftah Al Bahr</title>
+  <link rel="stylesheet" href="site/style.css?v=20261215-portal">
+  <link rel="stylesheet" href="portal-admin.css?v=20261215-portal">
+</head>
+<body>
+  <header class="admin-header"><nav><a class="brand" href="index.html">🌊 Miftah Al Bahr</a><a class="admin-link" href="index.html">Retour au portail</a></nav><div class="admin-hero"><span class="eyebrow">MIFTAH AL BAHR</span><h1>Administration du portail</h1><p>Gérer les rubriques affichées sur la page d’accueil.</p></div></header>
+  <main class="admin-main">
+    <section id="loginPanel" class="admin-panel login-panel">
+      <h2>Connexion administrateur</h2>
+      <p class="muted">Utilise le compte administrateur déjà créé pour les signalements.</p>
+      <form id="loginForm" class="admin-form">
+        <label>Identifiant<input id="username" autocomplete="username" required></label>
+        <label>Mot de passe<input id="password" type="password" autocomplete="current-password" required></label>
+        <p id="loginError" class="admin-error" role="alert"></p>
+        <button class="admin-button primary" type="submit">Se connecter</button>
+      </form>
+    </section>
+
+    <section id="managerPanel" class="hidden">
+      <div class="manager-heading"><div><h2>Sections de la page d’accueil</h2><p class="muted">Ajoute, modifie, supprime ou suspend une rubrique.</p></div><div class="manager-actions"><button id="newSection" class="admin-button primary" type="button">Ajouter une section</button><button id="logout" class="admin-button secondary" type="button">Déconnexion</button></div></div>
+      <p id="managerError" class="admin-error" role="alert"></p>
+      <form id="sectionForm" class="admin-panel admin-form section-form hidden">
+        <h3 id="formHeading">Nouvelle section</h3>
+        <input id="sectionId" type="hidden">
+        <div class="field-grid">
+          <label>Lien de destination<input id="sectionUrl" placeholder="suivi-travaux.html" required maxlength="600"><small>Page du site (ex. vote.html) ou adresse HTTPS.</small></label>
+          <label>Image (URL facultative)<input id="sectionImage" placeholder="https://…" maxlength="600"></label>
+          <label class="wide">Titre — Français<input id="titleFr" required maxlength="120"></label>
+          <label class="wide">Titre — English<input id="titleEn" required maxlength="120"></label>
+          <label class="wide">العنوان — العربية<input id="titleAr" required maxlength="120" dir="rtl"></label>
+          <label class="wide">Description — Français<textarea id="descriptionFr" required maxlength="600" rows="3"></textarea></label>
+          <label class="wide">Description — English<textarea id="descriptionEn" required maxlength="600" rows="3"></textarea></label>
+          <label class="wide">الوصف — العربية<textarea id="descriptionAr" required maxlength="600" rows="3" dir="rtl"></textarea></label>
+          <label>Ordre d’affichage<input id="sectionPosition" type="number" min="0" max="100000" step="1" value="100" required></label>
+          <label class="check-label"><input id="sectionVisible" type="checkbox" checked> Afficher cette section sur l’accueil</label>
+        </div>
+        <div class="form-actions"><button class="admin-button primary" type="submit">Enregistrer</button><button id="cancelSection" class="admin-button secondary" type="button">Annuler</button></div>
+      </form>
+      <div id="sectionList" class="section-list" aria-live="polite"></div>
+    </section>
+  </main>
+  <script src="portal-admin.js?v=20261215-portal"></script>
+</body>
+</html>
