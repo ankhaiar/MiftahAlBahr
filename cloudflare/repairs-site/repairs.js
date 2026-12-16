@@ -18,9 +18,9 @@
   };
   const locale = {fr: 'fr-FR', en: 'en-GB', ar: 'ar-MA'};
   const dashboardText = {
-    fr:{incidentTab:'Incidents',dashboardTab:'Tableau de bord',dashboardTitle:'Vue globale des incidents',refreshDashboard:'Actualiser',fromDate:'Du',toDate:'Au',allBuildings:'Tous les immeubles',allCategories:'Toutes les catégories',totalTickets:'Incidents au total',openTickets:'À traiter',progressTickets:'En cours',resolvedTickets:'Résolus',resolutionRate:'Taux de résolution',averageResolution:'Délai moyen de résolution',statusDistribution:'Répartition par statut',monthlyTrend:'Incidents par mois',categoryDistribution:'Incidents par catégorie',buildingDistribution:'Incidents par immeuble',incidentDetails:'Incident et historique',openedBy:'Ouvert par',interveners:'Intervenants',resolutionConfirmer:'Validation',activityDetails:'Historique détaillé',openTicket:'Ouvrir le dossier',noDashboardTickets:'Aucun incident pour ces filtres.',noInterveners:'Aucun intervenant enregistré',notReviewed:'Pas encore confirmé',confirmed:'Confirmé',rejected:'Contesté',created:'Signalement créé',commentAdded:'Commentaire ou intervention',statusChanged:'Statut modifié',resolutionConfirmed:'Résolution confirmée',resolutionRejected:'Problème déclaré persistant',reopened:'Incident rouvert par l’admin',ticketEdited:'Dossier modifié',commonAreas:'Parties communes',dayUnit:'j'},
-    en:{incidentTab:'Incidents',dashboardTab:'Dashboard',dashboardTitle:'Incident overview',refreshDashboard:'Refresh',fromDate:'From',toDate:'To',allBuildings:'All buildings',allCategories:'All categories',totalTickets:'Total incidents',openTickets:'Open',progressTickets:'In progress',resolvedTickets:'Resolved',resolutionRate:'Resolution rate',averageResolution:'Average resolution time',statusDistribution:'By status',monthlyTrend:'Incidents by month',categoryDistribution:'By category',buildingDistribution:'By building',incidentDetails:'Incident and history',openedBy:'Opened by',interveners:'Contributors',resolutionConfirmer:'Review',activityDetails:'Full activity history',openTicket:'Open record',noDashboardTickets:'No incidents match these filters.',noInterveners:'No contributor recorded',notReviewed:'Not reviewed yet',confirmed:'Confirmed',rejected:'Contested',created:'Incident created',commentAdded:'Comment or intervention',statusChanged:'Status changed',resolutionConfirmed:'Resolution confirmed',resolutionRejected:'Problem reported as ongoing',reopened:'Incident reopened by admin',ticketEdited:'Record edited',commonAreas:'Common areas',dayUnit:'d'},
-    ar:{incidentTab:'التبليغات',dashboardTab:'لوحة القيادة',dashboardTitle:'نظرة عامة على التبليغات',refreshDashboard:'تحديث',fromDate:'من',toDate:'إلى',allBuildings:'كل العمارات',allCategories:'كل الفئات',totalTickets:'إجمالي التبليغات',openTickets:'قيد المعالجة',progressTickets:'قيد الإنجاز',resolvedTickets:'تم حلها',resolutionRate:'نسبة الحل',averageResolution:'متوسط مدة الحل',statusDistribution:'حسب الحالة',monthlyTrend:'التبليغات حسب الشهر',categoryDistribution:'حسب الفئة',buildingDistribution:'حسب العمارة',incidentDetails:'التبليغ وسجل المتابعة',openedBy:'أبلغ عنه',interveners:'المتدخلون',resolutionConfirmer:'التحقق',activityDetails:'سجل النشاط الكامل',openTicket:'فتح الملف',noDashboardTickets:'لا توجد تبليغات بهذه الفلاتر.',noInterveners:'لا يوجد متدخل مسجل',notReviewed:'لم تتم المراجعة بعد',confirmed:'مؤكد',rejected:'تم الاعتراض',created:'إنشاء التبليغ',commentAdded:'تعليق أو تدخل',statusChanged:'تغيير الحالة',resolutionConfirmed:'تأكيد الحل',resolutionRejected:'الإبلاغ عن استمرار المشكلة',reopened:'إعادة فتح التبليغ من المدير',ticketEdited:'تعديل الملف',commonAreas:'الأجزاء المشتركة',dayUnit:'ي'}
+    fr:{incidentTab:'Incidents',dashboardTab:'Tableau de bord',accountsTab:'Gestion des comptes',dashboardTitle:'Vue globale des incidents',refreshDashboard:'Actualiser',fromDate:'Du',toDate:'Au',allBuildings:'Tous les immeubles',allCategories:'Toutes les catégories',totalTickets:'Incidents au total',openTickets:'À traiter',progressTickets:'En cours',resolvedTickets:'Résolus',resolutionRate:'Taux de résolution',averageResolution:'Délai moyen de résolution',statusDistribution:'Répartition par statut',monthlyTrend:'Incidents par mois',categoryDistribution:'Incidents par catégorie',buildingDistribution:'Incidents par immeuble',incidentDetails:'Incident et historique',openedBy:'Ouvert par',interveners:'Intervenants',resolutionConfirmer:'Validation',activityDetails:'Historique détaillé',openTicket:'Ouvrir le dossier',noDashboardTickets:'Aucun incident pour ces filtres.',noInterveners:'Aucun intervenant enregistré',notReviewed:'Pas encore confirmé',confirmed:'Confirmé',rejected:'Contesté',created:'Signalement créé',commentAdded:'Commentaire ou intervention',statusChanged:'Statut modifié',resolutionConfirmed:'Résolution confirmée',resolutionRejected:'Problème déclaré persistant',reopened:'Incident rouvert par l’admin',ticketEdited:'Dossier modifié',commonAreas:'Parties communes',dayUnit:'j'},
+    en:{incidentTab:'Incidents',dashboardTab:'Dashboard',accountsTab:'Account management',dashboardTitle:'Incident overview',refreshDashboard:'Refresh',fromDate:'From',toDate:'To',allBuildings:'All buildings',allCategories:'All categories',totalTickets:'Total incidents',openTickets:'Open',progressTickets:'In progress',resolvedTickets:'Resolved',resolutionRate:'Resolution rate',averageResolution:'Average resolution time',statusDistribution:'By status',monthlyTrend:'Incidents by month',categoryDistribution:'By category',buildingDistribution:'By building',incidentDetails:'Incident and history',openedBy:'Opened by',interveners:'Contributors',resolutionConfirmer:'Review',activityDetails:'Full activity history',openTicket:'Open record',noDashboardTickets:'No incidents match these filters.',noInterveners:'No contributor recorded',notReviewed:'Not reviewed yet',confirmed:'Confirmed',rejected:'Contested',created:'Incident created',commentAdded:'Comment or intervention',statusChanged:'Status changed',resolutionConfirmed:'Resolution confirmed',resolutionRejected:'Problem reported as ongoing',reopened:'Incident reopened by admin',ticketEdited:'Record edited',commonAreas:'Common areas',dayUnit:'d'},
+    ar:{incidentTab:'التبليغات',dashboardTab:'لوحة القيادة',accountsTab:'إدارة الحسابات',dashboardTitle:'نظرة عامة على التبليغات',refreshDashboard:'تحديث',fromDate:'من',toDate:'إلى',allBuildings:'كل العمارات',allCategories:'كل الفئات',totalTickets:'إجمالي التبليغات',openTickets:'قيد المعالجة',progressTickets:'قيد الإنجاز',resolvedTickets:'تم حلها',resolutionRate:'نسبة الحل',averageResolution:'متوسط مدة الحل',statusDistribution:'حسب الحالة',monthlyTrend:'التبليغات حسب الشهر',categoryDistribution:'حسب الفئة',buildingDistribution:'حسب العمارة',incidentDetails:'التبليغ وسجل المتابعة',openedBy:'أبلغ عنه',interveners:'المتدخلون',resolutionConfirmer:'التحقق',activityDetails:'سجل النشاط الكامل',openTicket:'فتح الملف',noDashboardTickets:'لا توجد تبليغات بهذه الفلاتر.',noInterveners:'لا يوجد متدخل مسجل',notReviewed:'لم تتم المراجعة بعد',confirmed:'مؤكد',rejected:'تم الاعتراض',created:'إنشاء التبليغ',commentAdded:'تعليق أو تدخل',statusChanged:'تغيير الحالة',resolutionConfirmed:'تأكيد الحل',resolutionRejected:'الإبلاغ عن استمرار المشكلة',reopened:'إعادة فتح التبليغ من المدير',ticketEdited:'تعديل الملف',commonAreas:'الأجزاء المشتركة',dayUnit:'ي'}
   };
   const dt = key => dashboardText[state.lang]?.[key] || dashboardText.fr[key] || key;
   const messages = {
@@ -276,12 +276,11 @@
     $('accessCode').minLength = 6;
     $('accountSecret').minLength = state.accountType === 'staff' ? 12 : 6;
     updateAccountFormLanguage();
-    $('toggleAccounts').textContent = $('accounts').classList.contains('hidden') ? t('showAccounts') : t('hideAccounts');
     if (state.user) {
       renderIdentity();
       renderTickets();
       if (state.user.role === 'admin' && state.adminView === 'dashboard') renderDashboard();
-      if (state.user.role === 'admin' && !$('accounts').classList.contains('hidden')) loadAccounts();
+      if (state.user.role === 'admin' && state.adminView === 'accounts') loadAccounts();
       if (state.openTicketId && $('detailDialog').open) openTicket(state.openTicketId);
     }
   }
@@ -440,11 +439,6 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch { alert(t('exportError')); }
     finally { button.disabled = false; button.textContent = t('exportExcel'); }
-  });
-  $('toggleAccounts').addEventListener('click', () => {
-    $('accounts').classList.toggle('hidden');
-    $('toggleAccounts').textContent = $('accounts').classList.contains('hidden') ? t('showAccounts') : t('hideAccounts');
-    if (!$('accounts').classList.contains('hidden')) loadAccounts();
   });
   document.querySelectorAll('[data-account]').forEach(button => button.addEventListener('click', () => setAccountType(button.dataset.account)));
 
@@ -605,7 +599,7 @@
     $('exportExcel').classList.toggle('hidden', !isAdmin);
     const isStaff = ['technician','admin'].includes(state.user.role);
     const canIntervene = ['technician','admin','quality','community'].includes(state.user.role);
-    $('adminPanel').classList.toggle('hidden', !isAdmin);
+    $('accountsPanel').classList.add('hidden');
     document.querySelectorAll('.staff-report-target').forEach(el => el.classList.toggle('hidden', !canIntervene));
     $('reportedBuilding').required = canIntervene;
     $('reportedApartment').required = canIntervene;
@@ -614,22 +608,24 @@
     $('reportedApartment').value = '';
     showAdminView('incidents');
     await loadTickets();
-    if (isAdmin && !$('accounts').classList.contains('hidden')) await loadAccounts();
+    if (isAdmin && state.adminView === 'accounts') await loadAccounts();
   }
 
   function showAdminView(view) {
     const admin = state.user?.role === 'admin';
-    state.adminView = admin && view === 'dashboard' ? 'dashboard' : 'incidents';
+    state.adminView = admin && ['dashboard','accounts'].includes(view) ? view : 'incidents';
     const dashboard = state.adminView === 'dashboard';
+    const accounts = state.adminView === 'accounts';
     $('adminNavigation').classList.toggle('hidden', !admin);
     $('dashboardPanel').classList.toggle('hidden', !dashboard);
     $('ticketFormPanel').classList.add('hidden');
-    $('adminPanel').classList.toggle('hidden', !admin || dashboard);
-    $('ticketListHeader').classList.toggle('hidden', dashboard);
-    $('ticketList').classList.toggle('hidden', dashboard);
-    $('newTicket').classList.toggle('hidden', dashboard);
+    $('accountsPanel').classList.toggle('hidden', !admin || !accounts);
+    $('ticketListHeader').classList.toggle('hidden', dashboard || accounts);
+    $('ticketList').classList.toggle('hidden', dashboard || accounts);
+    $('newTicket').classList.toggle('hidden', dashboard || accounts);
     document.querySelectorAll('[data-admin-view]').forEach(button => button.classList.toggle('active', button.dataset.adminView === state.adminView));
     if (dashboard) loadAdminDashboard();
+    if (accounts) loadAccounts();
   }
 
   async function loadAdminDashboard() {

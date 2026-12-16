@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#103f70">
   <title>Signalements | Miftah Al Bahr</title>
-  <link rel="stylesheet" href="repairs.css?v=20261216-fix-roles-review">
+  <link rel="stylesheet" href="repairs.css?v=20261216-account-tabs">
 </head>
 <body>
   <header class="topbar">
@@ -54,6 +54,7 @@
       <div id="adminNavigation" class="tabs admin-navigation hidden" role="tablist">
         <button id="adminIncidentsTab" class="tab active" type="button" data-admin-view="incidents" data-i18n="incidentTab">Incidents</button>
         <button id="adminDashboardTab" class="tab" type="button" data-admin-view="dashboard" data-i18n="dashboardTab">Tableau de bord</button>
+        <button id="adminAccountsTab" class="tab" type="button" data-admin-view="accounts" data-i18n="accountsTab">Gestion des comptes</button>
       </div>
 
       <section id="dashboardPanel" class="panel hidden" aria-labelledby="dashboardHeading">
@@ -99,9 +100,9 @@
         </form>
       </section>
 
-      <section id="adminPanel" class="panel hidden">
-        <div class="panel-head"><div><p class="eyebrow" data-i18n="administration">ADMINISTRATION</p><h2 data-i18n="manageAccess">Gérer les accès</h2></div><button id="toggleAccounts" class="button secondary" data-i18n="showAccounts">Afficher les comptes</button></div>
-        <div id="accounts" class="hidden">
+      <section id="accountsPanel" class="panel hidden">
+        <div class="panel-head"><div><p class="eyebrow" data-i18n="administration">ADMINISTRATION</p><h2 data-i18n="manageAccess">Gérer les accès</h2></div></div>
+        <div id="accounts">
           <div class="tabs small-tabs"><button type="button" class="tab active" data-account="neighbor" data-i18n="neighborAccess">Accès voisins</button><button type="button" class="tab" data-account="staff" data-i18n="teamAccounts">Comptes équipe</button></div>
           <form id="accountForm" class="form-grid compact">
             <label class="account-neighbor"><span data-i18n="building">Immeuble</span><input id="accountBuilding" maxlength="40"></label>
@@ -141,6 +142,6 @@
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
   <dialog id="photoLightbox" class="photo-lightbox" data-i18n-aria="photoLightbox" aria-label="Photo agrandie"><button id="photoLightboxClose" class="photo-lightbox-close" type="button" data-i18n-aria="close" aria-label="Fermer">×</button><img id="photoLightboxImage" alt="Photo agrandie"></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0" defer></script>
-  <script src="repairs.js?v=20261216-fix-roles-review" defer></script>
+  <script src="repairs.js?v=20261216-account-tabs" defer></script>
 </body>
 </html>
