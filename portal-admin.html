@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0e5268">
   <title>Administration du portail | Miftah Al Bahr</title>
   <link rel="stylesheet" href="site/style.css?v=20261215-portal">
-  <link rel="stylesheet" href="portal-admin.css?v=20261215-portal">
+  <link rel="stylesheet" href="portal-admin.css?v=20261216-image-upload">
 </head>
 <body>
   <header class="admin-header"><nav><a class="brand" href="index.html">🌊 Miftah Al Bahr</a><a class="admin-link" href="index.html">Retour au portail</a></nav><div class="admin-hero"><span class="eyebrow">MIFTAH AL BAHR</span><h1>Administration du portail</h1><p>Gérer les rubriques affichées sur la page d’accueil.</p></div></header>
@@ -31,7 +31,9 @@
         <input id="sectionId" type="hidden">
         <div class="field-grid">
           <label>Lien de destination<input id="sectionUrl" placeholder="suivi-travaux.html" required maxlength="600"><small>Page du site (ex. vote.html) ou adresse HTTPS.</small></label>
-          <label>Image (URL facultative)<input id="sectionImage" placeholder="https://…" maxlength="600"></label>
+          <label>Image (URL facultative)<input id="sectionImage" placeholder="https://…" maxlength="600"><small>Ou choisis un fichier image : il sera compressé puis ajouté à la médiathèque.</small></label>
+          <label>Importer une image<input id="sectionImageFile" type="file" accept="image/*"><small>Image compressée en WebP, 350 Ko maximum.</small></label>
+          <div id="sectionImagePreview" class="section-image-preview hidden"><img id="sectionImagePreviewImg" alt="Aperçu de l’image de la section"></div>
           <label class="wide">Titre — Français<input id="titleFr" required maxlength="120"></label>
           <label class="wide">Titre — English<input id="titleEn" required maxlength="120"></label>
           <label class="wide">العنوان — العربية<input id="titleAr" required maxlength="120" dir="rtl"></label>
@@ -46,6 +48,6 @@
       <div id="sectionList" class="section-list" aria-live="polite"></div>
     </section>
   </main>
-  <script src="portal-admin.js?v=20261215-portal"></script>
+  <script src="portal-admin.js?v=20261216-image-upload"></script>
 </body>
 </html>

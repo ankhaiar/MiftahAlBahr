@@ -7,6 +7,8 @@
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   let token = sessionStorage.getItem(TOKEN_KEY) || '';
   let sections = [];
+  let selectedImageFile = null;
+  let imagePreviewUrl = '';
 
   async function api(path, options = {}) {
     const headers = new Headers(options.headers || {});
@@ -49,9 +51,12 @@
 
   function fillForm(section = null) {
     $('sectionForm').reset();
+    selectedImageFile = null;
+    clearImagePreview();
     $('sectionId').value = section?.id || `section-${crypto.randomUUID()}`;
     $('sectionUrl').value = section?.url || '';
     $('sectionImage').value = section?.image || '';
+    showImagePreview(section?.image || '');
     $('titleFr').value = section?.title.fr || '';
     $('titleEn').value = section?.title.en || '';
     $('titleAr').value = section?.title.ar || '';
@@ -64,6 +69,64 @@
     $('sectionForm').classList.remove('hidden');
     $('sectionUrl').focus();
   }
+
+  function clearImagePreview() {
+    if (imagePreviewUrl.startsWith('blob:')) URL.revokeObjectURL(imagePreviewUrl);
+    imagePreviewUrl = '';
+    $('sectionImagePreview').classList.add('hidden');
+    $('sectionImagePreviewImg').removeAttribute('src');
+  }
+
+  function showImagePreview(source) {
+    clearImagePreview();
+    if (!source) return;
+    imagePreviewUrl = source;
+    $('sectionImagePreviewImg').src = source;
+    $('sectionImagePreview').classList.remove('hidden');
+    $('sectionImagePreviewImg').onerror = () => $('sectionImagePreview').classList.add('hidden');
+    $('sectionImagePreviewImg').onload = () => $('sectionImagePreview').classList.remove('hidden');
+  }
+
+  async function compressSectionImage(file) {
+    if (file.size > 20 * 1024 * 1024) throw new Error('L’image doit faire moins de 20 Mo.');
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = objectUrl;
+      await image.decode();
+      const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+      let quality = 0.82, blob;
+      do {
+        blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
+        quality -= 0.08;
+      } while (blob && blob.size > 350 * 1024 && quality >= 0.34);
+      if (!blob || blob.type !== 'image/webp' || blob.size > 350 * 1024) throw new Error('Impossible de compresser cette image sous 350 Ko.');
+      const data = await new Promise((resolve,reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Lecture de l’image impossible.'));
+        reader.readAsDataURL(blob);
+      });
+      return {data,size:blob.size};
+    } finally { URL.revokeObjectURL(objectUrl); }
+  }
+
+  $('sectionImage').addEventListener('input', () => {
+    selectedImageFile = null;
+    $('sectionImageFile').value = '';
+    showImagePreview($('sectionImage').value.trim());
+  });
+  $('sectionImageFile').addEventListener('change', () => {
+    selectedImageFile = $('sectionImageFile').files?.[0] || null;
+    if (selectedImageFile) {
+      $('sectionImage').value = '';
+      showImagePreview(URL.createObjectURL(selectedImageFile));
+    }
+  });
 
   function formValue() {
     return {
@@ -119,6 +182,16 @@
     const button = event.submitter;
     button.disabled = true;
     try {
+      if (selectedImageFile) {
+        $('managerError').textContent = 'Compression et envoi de l’image…';
+        const compressed = await compressSectionImage(selectedImageFile);
+        const uploaded = await api('/api/admin/portal-section-image',{method:'POST',body:JSON.stringify(compressed)});
+        section.image = uploaded.url;
+        $('sectionImage').value = uploaded.url;
+        selectedImageFile = null;
+        $('sectionImageFile').value = '';
+        showImagePreview(uploaded.url);
+      }
       await api(existing ? `/api/admin/portal-sections/${encodeURIComponent(section.id)}` : '/api/admin/portal-sections',{
         method:existing?'PATCH':'POST',body:JSON.stringify(section)
       });

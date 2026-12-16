@@ -22,4 +22,5 @@ Les variables `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDINARY_CLOUD
 - Dans le détail d’un ticket, commentaire, photos et statut sont enregistrés avec une seule action. Les photos privées sont chargées par une requête authentifiée avant affichage.
 - Le bouton d’export admin crée un classeur `.xlsx` formaté avec les signalements et l’historique des interventions. Une deuxième feuille intègre les photos en vignettes; elles sont téléchargées après contrôle de session admin et réduites pour le classeur.
 - Photos limitées à 4 par envoi, 1600 px et 350 Ko chacune. Elles ne sont pas livrées par URL publique permanente; le Worker vérifie l’accès au ticket et relaie un téléchargement Cloudinary privé.
-- Configurez Cloudinary pour ne jamais exposer ces images par des URLs publiques. L’application ne conserve pas de numéro de téléphone et n’envoie aucun SMS/WhatsApp.
+- L’administrateur peut importer une image WebP compressée (350 Ko maximum) pour une rubrique d’accueil. Ces images de rubrique sont publiques pour pouvoir s’afficher sur la page d’accueil; les photos d’incidents restent privées et protégées par le Worker.
+- L’application ne conserve pas de numéro de téléphone et n’envoie aucun SMS/WhatsApp.
