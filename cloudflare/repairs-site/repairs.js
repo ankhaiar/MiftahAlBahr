@@ -11,10 +11,18 @@
     token: sessionStorage.getItem('repairs-session') || '',
     user: null,
     tickets: [],
+    dashboardData: null,
+    adminView: 'incidents',
     photoFiles: {ticket:[], comment:[]},
     openTicketId: null
   };
   const locale = {fr: 'fr-FR', en: 'en-GB', ar: 'ar-MA'};
+  const dashboardText = {
+    fr:{incidentTab:'Incidents',dashboardTab:'Tableau de bord',dashboardTitle:'Vue globale des incidents',refreshDashboard:'Actualiser',fromDate:'Du',toDate:'Au',allBuildings:'Tous les immeubles',allCategories:'Toutes les catégories',totalTickets:'Incidents au total',openTickets:'À traiter',progressTickets:'En cours',resolvedTickets:'Résolus',resolutionRate:'Taux de résolution',averageResolution:'Délai moyen de résolution',statusDistribution:'Répartition par statut',monthlyTrend:'Incidents par mois',categoryDistribution:'Incidents par catégorie',buildingDistribution:'Incidents par immeuble',incidentDetails:'Incident et historique',openedBy:'Ouvert par',interveners:'Intervenants',resolutionConfirmer:'Validation',activityDetails:'Historique détaillé',openTicket:'Ouvrir le dossier',noDashboardTickets:'Aucun incident pour ces filtres.',noInterveners:'Aucun intervenant enregistré',notReviewed:'Pas encore confirmé',confirmed:'Confirmé',rejected:'Contesté',created:'Signalement créé',commentAdded:'Commentaire ou intervention',statusChanged:'Statut modifié',resolutionConfirmed:'Résolution confirmée',resolutionRejected:'Problème déclaré persistant',reopened:'Incident rouvert par l’admin',ticketEdited:'Dossier modifié',commonAreas:'Parties communes',dayUnit:'j'},
+    en:{incidentTab:'Incidents',dashboardTab:'Dashboard',dashboardTitle:'Incident overview',refreshDashboard:'Refresh',fromDate:'From',toDate:'To',allBuildings:'All buildings',allCategories:'All categories',totalTickets:'Total incidents',openTickets:'Open',progressTickets:'In progress',resolvedTickets:'Resolved',resolutionRate:'Resolution rate',averageResolution:'Average resolution time',statusDistribution:'By status',monthlyTrend:'Incidents by month',categoryDistribution:'By category',buildingDistribution:'By building',incidentDetails:'Incident and history',openedBy:'Opened by',interveners:'Contributors',resolutionConfirmer:'Review',activityDetails:'Full activity history',openTicket:'Open record',noDashboardTickets:'No incidents match these filters.',noInterveners:'No contributor recorded',notReviewed:'Not reviewed yet',confirmed:'Confirmed',rejected:'Contested',created:'Incident created',commentAdded:'Comment or intervention',statusChanged:'Status changed',resolutionConfirmed:'Resolution confirmed',resolutionRejected:'Problem reported as ongoing',reopened:'Incident reopened by admin',ticketEdited:'Record edited',commonAreas:'Common areas',dayUnit:'d'},
+    ar:{incidentTab:'التبليغات',dashboardTab:'لوحة القيادة',dashboardTitle:'نظرة عامة على التبليغات',refreshDashboard:'تحديث',fromDate:'من',toDate:'إلى',allBuildings:'كل العمارات',allCategories:'كل الفئات',totalTickets:'إجمالي التبليغات',openTickets:'قيد المعالجة',progressTickets:'قيد الإنجاز',resolvedTickets:'تم حلها',resolutionRate:'نسبة الحل',averageResolution:'متوسط مدة الحل',statusDistribution:'حسب الحالة',monthlyTrend:'التبليغات حسب الشهر',categoryDistribution:'حسب الفئة',buildingDistribution:'حسب العمارة',incidentDetails:'التبليغ وسجل المتابعة',openedBy:'أبلغ عنه',interveners:'المتدخلون',resolutionConfirmer:'التحقق',activityDetails:'سجل النشاط الكامل',openTicket:'فتح الملف',noDashboardTickets:'لا توجد تبليغات بهذه الفلاتر.',noInterveners:'لا يوجد متدخل مسجل',notReviewed:'لم تتم المراجعة بعد',confirmed:'مؤكد',rejected:'تم الاعتراض',created:'إنشاء التبليغ',commentAdded:'تعليق أو تدخل',statusChanged:'تغيير الحالة',resolutionConfirmed:'تأكيد الحل',resolutionRejected:'الإبلاغ عن استمرار المشكلة',reopened:'إعادة فتح التبليغ من المدير',ticketEdited:'تعديل الملف',commonAreas:'الأجزاء المشتركة',dayUnit:'ي'}
+  };
+  const dt = key => dashboardText[state.lang]?.[key] || dashboardText.fr[key] || key;
   const messages = {
     fr: {
       headerTitle:'Signalements et suivi des travaux',languageLabel:'Langue',logout:'Déconnexion',residenceSpace:'ESPACE RÉSIDENCE',loginTitle:'Suivre un problème',loginIntro:'Voisins, Service qualité et Community : utilisez le code de votre appartement. Administration : connectez-vous avec votre compte.',neighbor:'Voisin',teamAdmin:'Admin',building:'Immeuble',apartment:'Appartement',apartmentCode:'Code appartement',sixChars:'6 caractères minimum.',username:'Identifiant',password:'Mot de passe',signIn:'Se connecter',trackingSpace:'ESPACE DE SUIVI',appTitle:'Travaux et signalements',newReport:'Nouveau signalement',close:'Fermer',onBehalfBuilding:'Immeuble concerné',onBehalfApartment:'Appartement concerné',subject:'Sujet',subjectPlaceholder:'Ex. Fuite d’eau dans le hall',category:'Catégorie',plumbing:'Plomberie',electricity:'Électricité',elevator:'Ascenseur',cleanliness:'Propreté',landscaping:'Espaces verts',security:'Sécurité',other:'Autre',description:'Description',descriptionPlaceholder:'Décrivez le problème et son emplacement…',photos:'Photos',autoCompress:'Compression automatique avant envoi',photoHint:'Jusqu’à 4 photos, 1600 px et 350 Ko chacune (WebP).',submitReport:'Envoyer le signalement',administration:'ADMINISTRATION',manageAccess:'Gérer les accès',showAccounts:'Afficher les comptes',hideAccounts:'Masquer les comptes',neighborAccess:'Accès voisins',teamAccounts:'Comptes équipe',displayName:'Nom affiché',saveName:'Enregistrer le nom',nameMissing:'Nom à renseigner',neighborDefault:'Voisin',role:'Rôle',technician:'Technicien',administrator:'Administrateur',neighborCode:'Code voisin',temporaryPassword:'Mot de passe temporaire',createReset:'Créer / réinitialiser',recentReports:'Signalements récents',allStatuses:'Tous les statuts',statusOpen:'À traiter',statusProgress:'En cours',statusResolved:'Résolu',statusLabel:'Statut',createdBy:'Créé par',exchanges:'Échanges',noComments:'Aucun commentaire.',commentPlaceholder:'Ajouter un commentaire ou le compte-rendu d’intervention…',publish:'Publier',updateStatus:'Mettre à jour',commentsCount:'{{count}} commentaire(s)',reportedBy:'Signalé par {{name}}',emptyTickets:'Aucun signalement dans cette liste.',accountNeighbor:'Voisin',accountStaff:'Équipe',disabled:'désactivé',enable:'Réactiver',disable:'Désactiver',identityNeighbor:'{{name}} · appartement {{apartment}}, immeuble {{building}}',identityStaff:'Connecté : {{name}} · {{role}}',setupError:'Le service doit être déployé et relié à cette page avant de pouvoir se connecter.',networkError:'Connexion impossible. Vérifiez votre connexion Internet.',requestFailed:'La demande a échoué (erreur {{status}}).',invalidOrigin:'Cette origine n’est pas autorisée.',invalidRequest:'Requête invalide.',neighborFieldsRequired:'Immeuble, appartement, nom affiché et code d’au moins 6 caractères requis.',tooManyAttempts:'Trop de tentatives. Réessayez dans 15 minutes.',invalidNeighborLogin:'Immeuble, appartement ou code incorrect.',invalidStaffLogin:'Identifiant ou mot de passe incorrect.',sessionExpired:'Session expirée. Reconnectez-vous.',loginRequired:'Connectez-vous pour continuer.',ticketFieldsRequired:'Le sujet, la description, l’immeuble et l’appartement sont requis.',invalidCategory:'Catégorie invalide.',ticketNotFound:'Signalement introuvable.',staffOnlyComment:'Seule l’équipe technique ou l’administration peut commenter.',commentRequired:'Ajoutez un commentaire ou une photo.',staffOnlyStatus:'Seule l’équipe technique ou l’administration peut modifier le statut.',invalidStatus:'Statut invalide.',photoNotFound:'Photo introuvable.',photoReadError:'Lecture de la photo impossible.',codeTooShort:'Le code voisin doit contenir au moins 6 caractères.',staffFieldsRequired:'Identifiant, nom, rôle et mot de passe de 12 caractères minimum requis.',invalidAccountType:'Type de compte invalide.',cannotDisableSelf:'Impossible de désactiver votre propre compte.',routeNotFound:'Page introuvable.',serverError:'Erreur interne du service.',maxFourPhotos:'Choisissez au maximum 4 photos.',imagesOnly:'Les pièces jointes doivent être des images.',sourceTooLarge:'Chaque image d’origine doit faire moins de 20 Mo.',compressedTooLarge:'Une image reste trop volumineuse après compression.',imageReadError:'Lecture d’image impossible.',secureUploadError:'Échec du stockage sécurisé de la photo.',invalidPhoto:'Photo invalide ou supérieure à 350 Ko.',photoSizeMismatch:'Taille de photo incohérente.'
@@ -260,7 +268,7 @@
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     $('languageSelect').value = lang;
     document.title = `${t('appTitle')} | Miftah Al Bahr`;
-    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = dashboardText[state.lang]?.[el.dataset.i18n] || t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
     document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
     $('languageSelect').setAttribute('aria-label', t('languageLabel'));
@@ -272,6 +280,7 @@
     if (state.user) {
       renderIdentity();
       renderTickets();
+      if (state.user.role === 'admin' && state.adminView === 'dashboard') renderDashboard();
       if (state.user.role === 'admin' && !$('accounts').classList.contains('hidden')) loadAccounts();
       if (state.openTicketId && $('detailDialog').open) openTicket(state.openTicketId);
     }
@@ -592,6 +601,7 @@
     $('logout').classList.remove('hidden');
     renderIdentity();
     const isAdmin = state.user.role === 'admin';
+    $('adminNavigation').classList.toggle('hidden', !isAdmin);
     $('exportExcel').classList.toggle('hidden', !isAdmin);
     const isStaff = ['technician','admin'].includes(state.user.role);
     const canIntervene = ['technician','admin','quality','community'].includes(state.user.role);
@@ -602,15 +612,149 @@
     $('reportedBuilding').readOnly = false;
     $('reportedBuilding').value = '';
     $('reportedApartment').value = '';
+    showAdminView('incidents');
     await loadTickets();
     if (isAdmin && !$('accounts').classList.contains('hidden')) await loadAccounts();
   }
+
+  function showAdminView(view) {
+    const admin = state.user?.role === 'admin';
+    state.adminView = admin && view === 'dashboard' ? 'dashboard' : 'incidents';
+    const dashboard = state.adminView === 'dashboard';
+    $('adminNavigation').classList.toggle('hidden', !admin);
+    $('dashboardPanel').classList.toggle('hidden', !dashboard);
+    $('ticketFormPanel').classList.add('hidden');
+    $('adminPanel').classList.toggle('hidden', !admin || dashboard);
+    $('ticketListHeader').classList.toggle('hidden', dashboard);
+    $('ticketList').classList.toggle('hidden', dashboard);
+    $('newTicket').classList.toggle('hidden', dashboard);
+    document.querySelectorAll('[data-admin-view]').forEach(button => button.classList.toggle('active', button.dataset.adminView === state.adminView));
+    if (dashboard) loadAdminDashboard();
+  }
+
+  async function loadAdminDashboard() {
+    if (state.user?.role !== 'admin') return;
+    $('dashboardError').textContent = '';
+    $('dashboardKpis').innerHTML = '<p class="muted">…</p>';
+    try {
+      state.dashboardData = await api('/api/admin/dashboard');
+      renderDashboard();
+    } catch (error) {
+      state.dashboardData = null;
+      $('dashboardError').textContent = error.message;
+      $('dashboardKpis').innerHTML = '';
+      $('dashboardRows').innerHTML = '';
+    }
+  }
+
+  function dashboardDate(value) {
+    if (!value) return '—';
+    const date = new Date(String(value).includes('T') ? value : `${String(value).replace(' ','T')}Z`);
+    return Number.isNaN(date.valueOf()) ? String(value) : date.toLocaleString(locale[state.lang]);
+  }
+
+  function renderDashboardBars(id, values, labelFor = value => value) {
+    const root = $(id);
+    if (!values.length) { root.innerHTML = `<p class="muted">${escape(dt('noDashboardTickets'))}</p>`; return; }
+    const max = Math.max(1, ...values.map(item => item.count));
+    root.innerHTML = values.map(item => `<div class="chart-bar-row"><span>${escape(labelFor(item.label))}</span><div class="chart-bar-track"><i style="width:${Math.max(3,Math.round(item.count/max*100))}%"></i></div><b>${item.count}</b></div>`).join('');
+  }
+
+  function renderDashboard() {
+    const data = state.dashboardData;
+    if (!data || state.user?.role !== 'admin') return;
+    const buildingSelect = $('dashboardBuilding'), selectedBuilding = buildingSelect.value;
+    const buildings = [...new Set(data.tickets.map(ticket => String(ticket.building)))].sort((a,b) => a.localeCompare(b,undefined,{numeric:true}));
+    buildingSelect.innerHTML = `<option value="">${escape(dt('allBuildings'))}</option>${buildings.map(building => `<option value="${escape(building)}">${escape(building==='0'?dt('commonAreas'):building)}</option>`).join('')}`;
+    if (buildings.includes(selectedBuilding)) buildingSelect.value = selectedBuilding;
+    const from = $('dashboardFrom').value, to = $('dashboardTo').value, building = buildingSelect.value, category = $('dashboardCategory').value, status = $('dashboardStatus').value;
+    const tickets = data.tickets.filter(ticket => {
+      const day = String(ticket.created_at || '').slice(0,10);
+      return (!from || day >= from) && (!to || day <= to) && (!building || String(ticket.building) === building) && (!category || ticket.category === category) && (!status || ticket.status === status);
+    });
+    const statusCounts = {open:0,in_progress:0,resolved:0};
+    const categoryCounts = new Map(), buildingCounts = new Map(), monthCounts = new Map();
+    let daysTotal = 0, resolvedCount = 0;
+    for (const ticket of tickets) {
+      statusCounts[ticket.status] = (statusCounts[ticket.status] || 0) + 1;
+      categoryCounts.set(ticket.category,(categoryCounts.get(ticket.category)||0)+1);
+      const buildingName = String(ticket.building)==='0' && String(ticket.apartment)==='0' ? dt('commonAreas') : String(ticket.building);
+      buildingCounts.set(buildingName,(buildingCounts.get(buildingName)||0)+1);
+      const month = String(ticket.created_at || '').slice(0,7);
+      if (month) monthCounts.set(month,(monthCounts.get(month)||0)+1);
+      if (ticket.status === 'resolved' && ticket.resolved_at) {
+        const duration = new Date(ticket.resolved_at.replace(' ','T')+'Z') - new Date(ticket.created_at.replace(' ','T')+'Z');
+        if (Number.isFinite(duration) && duration >= 0) { daysTotal += duration / 86400000; resolvedCount++; }
+      }
+    }
+    const pct = tickets.length ? Math.round(statusCounts.resolved / tickets.length * 100) : 0;
+    const avg = resolvedCount ? `${(daysTotal/resolvedCount).toFixed(1)} ${dt('dayUnit')}` : '—';
+    const kpis = [[dt('totalTickets'),tickets.length], [dt('openTickets'),statusCounts.open], [dt('progressTickets'),statusCounts.in_progress], [dt('resolvedTickets'),statusCounts.resolved], [dt('resolutionRate'),`${pct}%`], [dt('averageResolution'),avg]];
+    $('dashboardKpis').innerHTML = kpis.map(([label,value]) => `<article class="dashboard-kpi"><span>${escape(label)}</span><strong>${escape(value)}</strong></article>`).join('');
+
+    const pieColors = {open:'#e5a92e',in_progress:'#438dcc',resolved:'#36a36b'};
+    let angle = 0;
+    const slices = ['open','in_progress','resolved'].map(key => {
+      const start = angle, end = angle + (tickets.length ? statusCounts[key] / tickets.length * 360 : 0);
+      angle = end;
+      return `${pieColors[key]} ${start}deg ${end}deg`;
+    });
+    $('dashboardPie').style.background = `conic-gradient(${slices.join(',')})`;
+    $('dashboardPieTotal').textContent = tickets.length;
+    $('dashboardPieLegend').innerHTML = ['open','in_progress','resolved'].map(key => `<span><i style="background:${pieColors[key]}"></i>${escape(t(statusKeys[key]))}<b>${statusCounts[key]}</b></span>`).join('');
+    const months = [...monthCounts].sort(([a],[b])=>a.localeCompare(b)).slice(-10).map(([month,count]) => ({label:new Date(`${month}-01T00:00:00`).toLocaleDateString(locale[state.lang],{month:'short',year:'2-digit'}),count}));
+    renderDashboardBars('dashboardMonths',months);
+    renderDashboardBars('dashboardCategories',[...categoryCounts].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count),value=>t(categoryKeys[value]||'other'));
+    renderDashboardBars('dashboardBuildings',[...buildingCounts].map(([label,count])=>({label,count})).sort((a,b)=>b.count-a.count).slice(0,10));
+
+    const commentMap = new Map(), activityMap = new Map();
+    for (const comment of data.comments) { if (!commentMap.has(comment.ticket_id)) commentMap.set(comment.ticket_id,[]); commentMap.get(comment.ticket_id).push(comment); }
+    for (const item of data.activity) { if (!activityMap.has(item.ticket_id)) activityMap.set(item.ticket_id,[]); activityMap.get(item.ticket_id).push(item); }
+    $('dashboardRows').innerHTML = tickets.length ? tickets.map(ticket => {
+      const comments = commentMap.get(ticket.id)||[], activities = activityMap.get(ticket.id)||[];
+      const people = new Map();
+      for (const comment of comments) if (comment.author_name) people.set(comment.author_id||comment.author_name,`${comment.author_name} · ${t(roleKeys[comment.author_role]||'neighbor')}`);
+      for (const item of activities) if (['status_changed','resolution_confirmed','resolution_rejected','admin_reopened_ticket'].includes(item.action)&&item.actor_name) people.set(item.actor_name,`${item.actor_name} · ${t(roleKeys[item.actor_role]||(item.actor_type==='staff'?'accountStaff':'neighbor'))}`);
+      const participants = [...people.values()];
+      const reviewText = ticket.resolution_review==='confirmed' ? dt('confirmed') : ticket.resolution_review==='rejected' ? dt('rejected') : dt('notReviewed');
+      const review = ticket.resolution_reviewed_by ? `${ticket.resolution_reviewed_by} · ${reviewText} · ${dashboardDate(ticket.resolution_reviewed_at)}` : reviewText;
+      const history = [
+        ...comments.map(item=>({at:item.created_at,name:item.author_name,role:t(roleKeys[item.author_role]||'neighbor'),label:dt('commentAdded'),body:item.body})),
+        ...activities.filter(item=>item.action!=='comment_added').map(item=>({at:item.created_at,name:item.actor_name,role:t(roleKeys[item.actor_role]||(item.actor_type==='staff'?'accountStaff':'neighbor')),label:dashboardActionLabel(item),body:dashboardActionDetails(item)}))
+      ].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+      const events = history.map(item=>`<li><small>${escape(dashboardDate(item.at))}</small><b>${escape(item.name||'—')} · ${escape(item.role)}</b><span>${escape(item.label)}</span>${item.body?`<p>${escape(item.body)}</p>`:''}</li>`).join('');
+      return `<tr><td><strong>${escape(ticket.title)}</strong><small>${escape(t(categoryKeys[ticket.category]||'other'))} · ${escape(ticketLocation(ticket))}</small><small>${escape(ticket.description)}</small><details><summary>${escape(dt('activityDetails'))} (${history.length})</summary><p><b>${escape(dt('openedBy'))}:</b> ${escape(ticket.created_by_name)} · ${escape(dashboardDate(ticket.created_at))}</p><ol class="dashboard-timeline">${events||`<li>${escape(dt('noInterveners'))}</li>`}</ol><button class="button secondary" type="button" data-dashboard-ticket="${escape(ticket.id)}">${escape(dt('openTicket'))}</button></details></td><td>${escape(ticket.created_by_name)}<small>${escape(dashboardDate(ticket.created_at))}</small></td><td>${participants.length?participants.map(escape).join('<br>'):escape(dt('noInterveners'))}</td><td>${escape(review)}</td><td><span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status]||'statusOpen'))}</span></td></tr>`;
+    }).join('') : `<tr><td colspan="5" class="muted">${escape(dt('noDashboardTickets'))}</td></tr>`;
+    $('dashboardRows').querySelectorAll('[data-dashboard-ticket]').forEach(button=>button.addEventListener('click',()=>openTicket(button.dataset.dashboardTicket)));
+  }
+
+  function dashboardActionLabel(item) {
+    if (item.action==='ticket_created') return dt('created');
+    if (item.action==='status_changed') return dt('statusChanged');
+    if (item.action==='resolution_confirmed') return dt('resolutionConfirmed');
+    if (item.action==='resolution_rejected') return dt('resolutionRejected');
+    if (item.action==='admin_reopened_ticket') return dt('reopened');
+    if (item.action==='ticket_updated') return dt('ticketEdited');
+    return item.action;
+  }
+  function dashboardActionDetails(item) {
+    if (!item.details) return '';
+    try {
+      const details=JSON.parse(item.details);
+      if (item.action==='status_changed') return `${t(statusKeys[details.from]||'statusOpen')} → ${t(statusKeys[details.to]||'statusOpen')}`;
+    } catch {}
+    return '';
+  }
+  document.querySelectorAll('[data-admin-view]').forEach(button=>button.addEventListener('click',()=>showAdminView(button.dataset.adminView)));
+  $('dashboardRefresh').addEventListener('click',loadAdminDashboard);
+  ['dashboardFrom','dashboardTo','dashboardBuilding','dashboardCategory','dashboardStatus'].forEach(id=>$(id).addEventListener('change',renderDashboard));
 
   async function loadTickets() {
     try {
       const data = await api('/api/tickets');
       state.tickets = data.tickets || [];
       renderTickets();
+      if (state.user?.role === 'admin' && state.adminView === 'dashboard') loadAdminDashboard();
     } catch (error) { $('ticketList').innerHTML = `<div class="notice">${escape(error.message)}</div>`; }
   }
   function renderTickets() {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#103f70">
   <title>Signalements | Miftah Al Bahr</title>
-  <link rel="stylesheet" href="repairs.css?v=20261216-clickable-photos">
+  <link rel="stylesheet" href="repairs.css?v=20261216-admin-dashboard">
 </head>
 <body>
   <header class="topbar">
@@ -50,6 +50,31 @@
         <div><p class="eyebrow" data-i18n="trackingSpace">ESPACE DE SUIVI</p><h1 data-i18n="appTitle">Travaux et signalements</h1><p id="identity" class="muted"></p></div>
         <button id="newTicket" class="button primary"><span aria-hidden="true">+</span> <span data-i18n="newReport">Nouveau signalement</span></button>
       </div>
+
+      <div id="adminNavigation" class="tabs admin-navigation hidden" role="tablist">
+        <button id="adminIncidentsTab" class="tab active" type="button" data-admin-view="incidents" data-i18n="incidentTab">Incidents</button>
+        <button id="adminDashboardTab" class="tab" type="button" data-admin-view="dashboard" data-i18n="dashboardTab">Tableau de bord</button>
+      </div>
+
+      <section id="dashboardPanel" class="panel hidden" aria-labelledby="dashboardHeading">
+        <div class="panel-head"><div><p class="eyebrow" data-i18n="administration">ADMINISTRATION</p><h2 id="dashboardHeading" data-i18n="dashboardTitle">Vue globale des incidents</h2></div><button id="dashboardRefresh" class="button secondary" type="button" data-i18n="refreshDashboard">Actualiser</button></div>
+        <p id="dashboardError" class="error" role="alert"></p>
+        <div class="dashboard-filters">
+          <label><span data-i18n="fromDate">Du</span><input id="dashboardFrom" type="date"></label>
+          <label><span data-i18n="toDate">Au</span><input id="dashboardTo" type="date"></label>
+          <label><span data-i18n="building">Immeuble</span><select id="dashboardBuilding"><option value="" data-i18n="allBuildings">Tous les immeubles</option></select></label>
+          <label><span data-i18n="category">Catégorie</span><select id="dashboardCategory"><option value="" data-i18n="allCategories">Toutes les catégories</option><option value="Plomberie" data-i18n="plumbing">Plomberie</option><option value="Électricité" data-i18n="electricity">Électricité</option><option value="Ascenseur" data-i18n="elevator">Ascenseur</option><option value="Propreté" data-i18n="cleanliness">Propreté</option><option value="Espaces verts" data-i18n="landscaping">Espaces verts</option><option value="Sécurité" data-i18n="security">Sécurité</option><option value="Autre" data-i18n="other">Autre</option></select></label>
+          <label><span data-i18n="statusLabel">Statut</span><select id="dashboardStatus"><option value="" data-i18n="allStatuses">Tous les statuts</option><option value="open" data-i18n="statusOpen">À traiter</option><option value="in_progress" data-i18n="statusProgress">En cours</option><option value="resolved" data-i18n="statusResolved">Résolu</option></select></label>
+        </div>
+        <div id="dashboardKpis" class="dashboard-kpis"></div>
+        <div class="dashboard-charts">
+          <article class="dashboard-chart"><h3 data-i18n="statusDistribution">Répartition par statut</h3><div class="pie-layout"><div id="dashboardPie" class="dashboard-pie"><span id="dashboardPieTotal">0</span></div><div id="dashboardPieLegend" class="chart-legend"></div></div></article>
+          <article class="dashboard-chart"><h3 data-i18n="monthlyTrend">Incidents par mois</h3><div id="dashboardMonths" class="chart-bars"></div></article>
+          <article class="dashboard-chart"><h3 data-i18n="categoryDistribution">Incidents par catégorie</h3><div id="dashboardCategories" class="chart-bars"></div></article>
+          <article class="dashboard-chart"><h3 data-i18n="buildingDistribution">Incidents par immeuble</h3><div id="dashboardBuildings" class="chart-bars"></div></article>
+        </div>
+        <div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th data-i18n="incidentDetails">Incident</th><th data-i18n="openedBy">Ouvert par</th><th data-i18n="interveners">Intervenants</th><th data-i18n="resolutionConfirmer">Validation</th><th data-i18n="statusLabel">Statut</th></tr></thead><tbody id="dashboardRows"></tbody></table></div>
+      </section>
 
       <section id="ticketFormPanel" class="panel hidden">
         <div class="panel-head"><h2 data-i18n="newReport">Nouveau signalement</h2><button type="button" class="icon" data-close="ticketFormPanel" data-i18n-aria="close" aria-label="Fermer">×</button></div>
@@ -100,7 +125,7 @@
         </div>
       </section>
 
-      <div class="list-head"><h2 data-i18n="recentReports">Signalements récents</h2>
+      <div class="list-head" id="ticketListHeader"><h2 data-i18n="recentReports">Signalements récents</h2>
         <button id="exportExcel" class="button secondary hidden" type="button" data-i18n="exportExcel">Exporter vers Excel</button>
         <select id="statusFilter" aria-label="Filtrer par statut">
           <option value="" data-i18n="allStatuses">Tous les statuts</option>
@@ -116,6 +141,6 @@
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
   <dialog id="photoLightbox" class="photo-lightbox" data-i18n-aria="photoLightbox" aria-label="Photo agrandie"><button id="photoLightboxClose" class="photo-lightbox-close" type="button" data-i18n-aria="close" aria-label="Fermer">×</button><img id="photoLightboxImage" alt="Photo agrandie"></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0" defer></script>
-  <script src="repairs.js?v=20261216-clickable-photos" defer></script>
+  <script src="repairs.js?v=20261216-admin-dashboard" defer></script>
 </body>
 </html>
