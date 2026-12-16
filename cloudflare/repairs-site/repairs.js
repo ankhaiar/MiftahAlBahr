@@ -61,7 +61,7 @@
     'Cette action est réservée au Service qualité ou à Community.':'qualityOnly',
     'Décision de résolution invalide.':'invalidResolutionDecision',
     'Un commentaire est requis si le problème persiste.':'persistenceCommentRequired',
-    'Seul un voisin peut rouvrir un signalement résolu.':'neighborReopenOnly'
+    'Seul l’administrateur peut rouvrir un incident clôturé.':'adminReopenOnly'
   };
   const categoryKeys = {'Plomberie':'plumbing','Électricité':'electricity','Ascenseur':'elevator','Propreté':'cleanliness','Espaces verts':'landscaping','Sécurité':'security','Autre':'other'};
   const roleKeys = {neighbor:'neighbor',community:'community',quality:'quality',technician:'technician',admin:'administrator'};
@@ -103,9 +103,9 @@
   messages.fr.persistenceCommentRequired = 'Ajoutez un commentaire pour signaler que le problème persiste.';
   messages.en.persistenceCommentRequired = 'Add a comment to report that the problem persists.';
   messages.ar.persistenceCommentRequired = 'أضيفوا تعليقاً للإبلاغ عن استمرار المشكلة.';
-  messages.fr.neighborReopenOnly = 'Seul un voisin peut rouvrir un signalement résolu.';
-  messages.en.neighborReopenOnly = 'Only a resident can reopen a resolved report.';
-  messages.ar.neighborReopenOnly = 'يمكن للساكن فقط إعادة فتح بلاغ تم حله.';
+  messages.fr.adminReopenOnly = 'Seul l’administrateur peut rouvrir un incident clôturé.';
+  messages.en.adminReopenOnly = 'Only an administrator can reopen a closed incident.';
+  messages.ar.adminReopenOnly = 'يمكن للمدير فقط إعادة فتح بلاغ مغلق.';
   messages.fr.quality = 'Service qualité';
   messages.fr.community = 'Community';
   messages.en.quality = 'Quality service';
@@ -687,8 +687,8 @@
         <h3>${escape(t('exchanges'))}</h3>
         <div>${comments.map(comment => `<article class="comment"><strong>${escape(comment.author_name)} · ${escape(t(roleKeys[comment.author_role] || 'neighbor'))}</strong><small> — ${new Date(comment.created_at).toLocaleString(locale[state.lang])}</small><p>${escape(comment.body)}</p><div class="photo-grid">${photoMarkup(comment.photos || [])}</div></article>`).join('') || `<p class="muted">${escape(t('noComments'))}</p>`}</div>
         <p class="resolution-review"><strong>${escape(t('resolutionReview'))}:</strong> ${escape(t(resolutionReviewKey(ticket)))}</p>
-        ${isStaff ? `<form id="commentForm" class="actions"><textarea id="commentBody" maxlength="2000" placeholder="${escape(t('commentPlaceholder'))}"></textarea><div class="photo-picker comment-photo-picker"><button class="button secondary" type="button" data-photo-open="commentCamera">${escape(t('takePhoto'))}</button><button class="button secondary" type="button" data-photo-open="commentGallery">${escape(t('choosePhoto'))}</button><input id="commentCamera" class="photo-source" data-photo-key="comment" type="file" accept="image/*" capture="environment"><input id="commentGallery" class="photo-source" data-photo-key="comment" type="file" accept="image/*" multiple><small id="commentPhotoCount" class="photo-count"></small></div><label class="status-action"><span>${escape(t('statusLabel'))}</span><select id="ticketStatus"><option value="open" ${ticket.status==='open'?'selected':''}>${escape(t('statusOpen'))}</option><option value="in_progress" ${ticket.status==='in_progress'?'selected':''}>${escape(t('statusProgress'))}</option><option value="resolved" ${ticket.status==='resolved'?'selected':''}>${escape(t('statusResolved'))}</option></select></label><button class="button primary">${escape(t('saveUpdate'))}</button></form>` : ''}
-        ${canReviewResolution ? `<section class="quality-review"><h3>${escape(t('resolutionReview'))}</h3><p>${escape(t(resolutionReviewKey(ticket)))}</p><form id="qualityReviewForm" class="actions"><textarea id="qualityReviewComment" maxlength="2000" placeholder="${escape(t('reviewCommentPlaceholder'))}"></textarea><button class="button primary" type="submit" name="decision" value="confirmed">${escape(t('confirmResolution'))}</button><button class="button danger-button" type="submit" name="decision" value="persistent">${escape(t('problemPersists'))}</button></form></section>` : (!isStaff && ticket.status==='resolved' ? `<form id="neighborReopenForm" class="quality-review"><h3>${escape(t('problemPersists'))}</h3><textarea id="neighborReopenComment" maxlength="2000" required placeholder="${escape(t('reviewCommentPlaceholder'))}"></textarea><button class="button secondary" type="submit">${escape(t('reopenTicket'))}</button></form>` : '')}`;
+        ${isStaff ? `<form id="commentForm" class="actions"><textarea id="commentBody" maxlength="2000" placeholder="${escape(t('commentPlaceholder'))}"></textarea><div class="photo-picker comment-photo-picker"><button class="button secondary" type="button" data-photo-open="commentCamera">${escape(t('takePhoto'))}</button><button class="button secondary" type="button" data-photo-open="commentGallery">${escape(t('choosePhoto'))}</button><input id="commentCamera" class="photo-source" data-photo-key="comment" type="file" accept="image/*" capture="environment"><input id="commentGallery" class="photo-source" data-photo-key="comment" type="file" accept="image/*" multiple><small id="commentPhotoCount" class="photo-count"></small></div>${ticket.status!=='resolved'||isAdmin ? `<label class="status-action"><span>${escape(t('statusLabel'))}</span><select id="ticketStatus"><option value="open" ${ticket.status==='open'?'selected':''}>${escape(t('statusOpen'))}</option><option value="in_progress" ${ticket.status==='in_progress'?'selected':''}>${escape(t('statusProgress'))}</option><option value="resolved" ${ticket.status==='resolved'?'selected':''}>${escape(t('statusResolved'))}</option></select></label>` : `<span class="badge status-resolved">${escape(t('statusResolved'))}</span>`}<button class="button primary">${escape(t('saveUpdate'))}</button></form>` : ''}
+        ${canReviewResolution && ticket.status==='resolved' ? `<section class="quality-review"><h3>${escape(t('resolutionReview'))}</h3><p>${escape(t(resolutionReviewKey(ticket)))}</p><form id="qualityReviewForm" class="actions"><textarea id="qualityReviewComment" maxlength="2000" placeholder="${escape(t('reviewCommentPlaceholder'))}"></textarea><button class="button primary" type="submit" name="decision" value="confirmed">${escape(t('confirmResolution'))}</button></form></section>` : ''}`;
       if (!$('detailDialog').open) $('detailDialog').showModal();
       loadPrivatePhotos();
       if (isAdmin) {
@@ -730,18 +730,6 @@
           } catch (error) { alert(error.message); }
           finally { button.disabled = false; }
         });
-      } else if (!isStaff && ticket.status === 'resolved') {
-        $('neighborReopenForm').addEventListener('submit', async event => {
-          event.preventDefault();
-          const button = event.submitter;
-          button.disabled = true;
-          try {
-            await api(`/api/tickets/${encodeURIComponent(id)}/reopen`, {method:'POST', body:JSON.stringify({body:$('neighborReopenComment').value})});
-            await loadTickets();
-            await openTicket(id);
-          } catch (error) { alert(error.message); }
-          finally { button.disabled = false; }
-        });
       }
       if (isStaff) {
         bindPhotoPicker($('commentForm'));
@@ -751,7 +739,9 @@
           submitButton.disabled = true;
           try {
             const files = await compressFiles(state.photoFiles.comment);
-            await api(`/api/tickets/${encodeURIComponent(id)}/comments`, {method:'POST', body:JSON.stringify({body:$('commentBody').value, photos:files, status:$('ticketStatus').value})});
+            const update = {body:$('commentBody').value, photos:files};
+            if ($('ticketStatus')) update.status = $('ticketStatus').value;
+            await api(`/api/tickets/${encodeURIComponent(id)}/comments`, {method:'POST', body:JSON.stringify(update)});
             state.photoFiles.comment = [];
             await loadTickets();
             await openTicket(id);
