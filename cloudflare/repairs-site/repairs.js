@@ -40,8 +40,10 @@
     'Catégorie invalide.':'invalidCategory',
     'Signalement introuvable.':'ticketNotFound',
     'Seule l’équipe Community ou l’administration peut commenter.':'staffOnlyComment',
+    'Seule l’équipe technique, Community, le Service qualité ou l’administration peut commenter.':'staffOnlyComment',
     'Ajoutez un commentaire ou une photo.':'commentRequired',
     'Seule l’équipe Community ou l’administration peut modifier le statut.':'staffOnlyStatus',
+    'Seule l’équipe technique, Community, le Service qualité ou l’administration peut modifier le statut.':'staffOnlyStatus',
     'Statut invalide.':'invalidStatus',
     'Photo introuvable.':'photoNotFound',
     'Lecture de la photo impossible.':'photoReadError',
@@ -83,12 +85,12 @@
   messages.fr.emptyAccounts = 'Aucun compte créé.';
   messages.en.emptyAccounts = 'No accounts created yet.';
   messages.ar.emptyAccounts = 'لم يتم إنشاء أي حساب بعد.';
-  messages.fr.staffOnlyComment = 'Seule l’équipe Community ou l’administration peut commenter.';
-  messages.en.staffOnlyComment = 'Only Community or an administrator can comment.';
-  messages.ar.staffOnlyComment = 'يمكن لـ Community أو الإدارة فقط إضافة تعليق.';
-  messages.fr.staffOnlyStatus = 'Seule l’équipe Community ou l’administration peut modifier le statut.';
-  messages.en.staffOnlyStatus = 'Only Community or an administrator can change the status.';
-  messages.ar.staffOnlyStatus = 'يمكن لـ Community أو الإدارة فقط تغيير الحالة.';
+  messages.fr.staffOnlyComment = 'L’équipe technique, Community, le Service qualité et l’administration peuvent commenter.';
+  messages.en.staffOnlyComment = 'Technicians, Community, Quality and administrators can comment.';
+  messages.ar.staffOnlyComment = 'يمكن للتقنيين وCommunity وخدمة الجودة والإدارة إضافة تعليقات.';
+  messages.fr.staffOnlyStatus = 'L’équipe technique, Community, le Service qualité et l’administration peuvent modifier le statut.';
+  messages.en.staffOnlyStatus = 'Technicians, Community, Quality and administrators can change the status.';
+  messages.ar.staffOnlyStatus = 'يمكن للتقنيين وCommunity وخدمة الجودة والإدارة تغيير الحالة.';
   messages.fr.saveUpdate = 'Publier la mise à jour';
   messages.en.saveUpdate = 'Publish update';
   messages.ar.saveUpdate = 'نشر التحديث';
@@ -471,16 +473,12 @@
     try {
       const photos = await compressFiles(state.photoFiles.ticket);
       const body = {title:$('title').value, category:$('category').value, description:$('description').value, photos};
-      if (state.user.role === 'community' || ['technician','admin'].includes(state.user.role)) {
+      if (['quality','community','technician','admin'].includes(state.user.role)) {
         body.building = $('reportedBuilding').value;
         body.apartment = $('reportedApartment').value;
       }
       await api('/api/tickets', {method:'POST', body:JSON.stringify(body)});
       event.target.reset();
-      if (state.user.role === 'community') {
-        $('reportedBuilding').value = state.user.building;
-        $('reportedApartment').value = state.user.apartment;
-      }
       state.photoFiles.ticket = [];
       updatePhotoCount('ticket');
       $('ticketFormPanel').classList.add('hidden');
@@ -590,15 +588,14 @@
     const isAdmin = state.user.role === 'admin';
     $('exportExcel').classList.toggle('hidden', !isAdmin);
     const isStaff = ['technician','admin'].includes(state.user.role);
-    const isCommunity = state.user.role === 'community';
-    const canReportForApartment = isStaff || isCommunity;
+    const canIntervene = ['technician','admin','quality','community'].includes(state.user.role);
     $('adminPanel').classList.toggle('hidden', !isAdmin);
-    document.querySelectorAll('.staff-report-target').forEach(el => el.classList.toggle('hidden', !canReportForApartment));
-    $('reportedBuilding').required = canReportForApartment;
-    $('reportedApartment').required = canReportForApartment;
-    $('reportedBuilding').readOnly = isCommunity;
-    $('reportedBuilding').value = isCommunity ? state.user.building : '';
-    $('reportedApartment').value = isCommunity ? state.user.apartment : '';
+    document.querySelectorAll('.staff-report-target').forEach(el => el.classList.toggle('hidden', !canIntervene));
+    $('reportedBuilding').required = canIntervene;
+    $('reportedApartment').required = canIntervene;
+    $('reportedBuilding').readOnly = false;
+    $('reportedBuilding').value = '';
+    $('reportedApartment').value = '';
     await loadTickets();
     if (isAdmin && !$('accounts').classList.contains('hidden')) await loadAccounts();
   }
@@ -675,8 +672,7 @@
     state.openTicketId = id;
     try {
       const {ticket, comments, photos} = await api(`/api/tickets/${encodeURIComponent(id)}`);
-      const isStaff = ['technician','admin','community'].includes(state.user.role);
-      const isCommunity = state.user.role === 'community';
+      const isStaff = ['technician','admin','quality','community'].includes(state.user.role);
       const canReviewResolution = ['quality','community'].includes(state.user.role);
       const isAdmin = state.user.role === 'admin';
       revokePrivatePhotoUrls();
