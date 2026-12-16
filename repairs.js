@@ -891,7 +891,7 @@
           } catch (error) { alert(error.message); event.currentTarget.disabled = false; }
         });
       }
-      if (canReviewResolution) {
+      if (canReviewResolution && ticket.status === 'resolved') {
         $('qualityReviewForm').addEventListener('submit', async event => {
           event.preventDefault();
           const button = event.submitter, decision = button.value, comment = $('qualityReviewComment').value.trim();
