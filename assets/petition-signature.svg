@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">Signature d’une pétition</title>
+  <desc id="desc">Une feuille de pétition signée, avec un stylo et un symbole d’accord.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e6f5f2"/>
+      <stop offset="1" stop-color="#c8e8e3"/>
+    </linearGradient>
+    <linearGradient id="pen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4b942"/>
+      <stop offset="1" stop-color="#e98535"/>
+    </linearGradient>
+    <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.5">
+      <feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#174b58" flood-opacity=".17"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="800" rx="42" fill="url(#background)"/>
+  <circle cx="1000" cy="150" r="190" fill="#fff" opacity=".24"/>
+  <circle cx="175" cy="690" r="210" fill="#fff" opacity=".2"/>
+  <g filter="url(#shadow)" transform="rotate(-4 570 400)">
+    <rect x="300" y="115" width="590" height="590" rx="28" fill="#fff"/>
+    <rect x="350" y="168" width="120" height="14" rx="7" fill="#0e7882" opacity=".8"/>
+    <rect x="350" y="218" width="370" height="25" rx="12" fill="#153f50" opacity=".9"/>
+    <rect x="350" y="260" width="420" height="13" rx="6" fill="#9bb1b7"/>
+    <rect x="350" y="286" width="390" height="13" rx="6" fill="#c1cfd1"/>
+    <rect x="350" y="335" width="470" height="2" fill="#e4eceb"/>
+    <g fill="#69818a">
+      <circle cx="370" cy="385" r="8"/><circle cx="370" cy="443" r="8"/><circle cx="370" cy="501" r="8"/>
+    </g>
+    <g fill="#c4d2d4">
+      <rect x="395" y="378" width="350" height="13" rx="6"/>
+      <rect x="395" y="436" width="390" height="13" rx="6"/>
+      <rect x="395" y="494" width="315" height="13" rx="6"/>
+    </g>
+    <path d="M365 605c30-42 45 28 79-7 20-21 14-48 37-35 15 9 1 54 27 50 22-3 40-37 59-33 17 4 6 34 28 33 20-1 35-29 58-29" fill="none" stroke="#0e7882" stroke-width="8" stroke-linecap="round"/>
+    <path d="M650 620h155" stroke="#c5d3d5" stroke-width="3"/>
+  </g>
+  <g transform="rotate(35 900 490)" filter="url(#shadow)">
+    <rect x="856" y="305" width="58" height="330" rx="22" fill="url(#pen)"/>
+    <path d="M856 610h58l-29 74z" fill="#345b66"/>
+    <path d="M856 345h58" stroke="#fff" stroke-width="9" opacity=".85"/>
+    <rect x="856" y="305" width="58" height="42" rx="18" fill="#147c87"/>
+  </g>
+  <g transform="translate(910 175)">
+    <circle r="70" fill="#0e7882"/>
+    <circle r="53" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>
+    <path d="m-27 1 19 20 39-45" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
