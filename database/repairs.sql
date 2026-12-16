@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS repair_neighbors (
   display_name TEXT NOT NULL DEFAULT '',
   code_salt TEXT NOT NULL,
   code_hash TEXT NOT NULL,
+  is_quality INTEGER NOT NULL DEFAULT 0 CHECK (is_quality IN (0,1)),
   enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE(building, apartment)
@@ -44,7 +45,10 @@ CREATE TABLE IF NOT EXISTS repair_tickets (
   created_by_name TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  resolved_at TEXT
+  resolved_at TEXT,
+  resolution_review TEXT NOT NULL DEFAULT 'pending' CHECK (resolution_review IN ('pending','confirmed','rejected')),
+  resolution_reviewed_at TEXT,
+  resolution_reviewed_by TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_repair_tickets_unit ON repair_tickets(building, apartment, updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_repair_tickets_status ON repair_tickets(status, updated_at DESC);

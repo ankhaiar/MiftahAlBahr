@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#103f70">
   <title>Signalements | Miftah Al Bahr</title>
-  <link rel="stylesheet" href="repairs.css?v=20261214-admin-ticket-tools">
+  <link rel="stylesheet" href="repairs.css?v=20261216-quality-review">
 </head>
 <body>
   <header class="topbar">
@@ -83,6 +83,7 @@
             <label class="account-neighbor"><span data-i18n="building">Immeuble</span><input id="accountBuilding" maxlength="40"></label>
             <label class="account-neighbor"><span data-i18n="apartment">Appartement</span><input id="accountApartment" maxlength="40"></label>
             <label><span data-i18n="displayName">Nom affiché</span><input id="accountDisplayName" maxlength="100"></label>
+            <label id="qualityAccountWrap" class="account-neighbor quality-account"><span><input id="accountIsQuality" type="checkbox"> <span data-i18n="qualityAccount">Compte Service qualité</span></span></label>
             <label class="account-staff hidden"><span data-i18n="username">Identifiant</span><input id="accountUsername" maxlength="48" autocomplete="off"></label>
             <label class="account-staff hidden"><span data-i18n="role">Rôle</span><select id="accountRole"><option value="technician" data-i18n="technician">Technicien</option><option value="admin" data-i18n="administrator">Administrateur</option></select></label>
             <label id="accountSecretWrap"><span id="accountSecretLabel" data-i18n="neighborCode">Code voisin</span><input id="accountSecret" type="password" autocomplete="new-password" minlength="6"><small id="accountSecretHint" data-i18n="sixChars">6 caractères minimum.</small></label>
@@ -108,6 +109,6 @@
 
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0" defer></script>
-  <script src="repairs.js?v=20261214-admin-ticket-tools" defer></script>
+  <script src="repairs.js?v=20261216-quality-review" defer></script>
 </body>
 </html>

@@ -54,11 +54,16 @@
     'Maximum 4 photos par envoi.':'maxFourPhotos',
     'Photo invalide ou supérieure à 350 Ko.':'invalidPhoto',
     'Taille de photo incohérente.':'photoSizeMismatch',
-    'Échec du stockage sécurisé de la photo.':'secureUploadError'
+    'Échec du stockage sécurisé de la photo.':'secureUploadError',
+    'Cette action est réservée au service qualité.':'qualityOnly',
+    'Décision de résolution invalide.':'invalidResolutionDecision',
+    'Un commentaire est requis si le problème persiste.':'persistenceCommentRequired',
+    'Seul un voisin peut rouvrir un signalement résolu.':'neighborReopenOnly'
   };
   const categoryKeys = {'Plomberie':'plumbing','Électricité':'electricity','Ascenseur':'elevator','Propreté':'cleanliness','Espaces verts':'landscaping','Sécurité':'security','Autre':'other'};
-  const roleKeys = {neighbor:'neighbor',technician:'technician',admin:'administrator'};
+  const roleKeys = {neighbor:'neighbor',quality:'quality',technician:'technician',admin:'administrator'};
   const statusKeys = {open:'statusOpen',in_progress:'statusProgress',resolved:'statusResolved'};
+  const resolutionReviewKey = ticket => ticket.resolution_review === 'confirmed' ? 'reviewConfirmed' : ticket.resolution_review === 'rejected' ? 'reviewRejected' : ticket.status === 'resolved' ? 'reviewPending' : 'reviewNotDone';
   messages.fr.staffPasswordHint = '12 caractères minimum.';
   messages.en.staffPasswordHint = 'At least 12 characters.';
   messages.ar.staffPasswordHint = '12 حرفاً على الأقل.';
@@ -68,6 +73,54 @@
   messages.fr.saveUpdate = 'Publier la mise à jour';
   messages.en.saveUpdate = 'Publish update';
   messages.ar.saveUpdate = 'نشر التحديث';
+  messages.fr.qualityOnly = 'Cette action est réservée au Service qualité.';
+  messages.en.qualityOnly = 'This action is reserved for the quality service.';
+  messages.ar.qualityOnly = 'هذا الإجراء مخصص لخدمة الجودة.';
+  messages.fr.invalidResolutionDecision = 'Choisissez une décision de résolution valide.';
+  messages.en.invalidResolutionDecision = 'Choose a valid resolution decision.';
+  messages.ar.invalidResolutionDecision = 'يرجى اختيار قرار صالح بشأن الحل.';
+  messages.fr.persistenceCommentRequired = 'Ajoutez un commentaire pour signaler que le problème persiste.';
+  messages.en.persistenceCommentRequired = 'Add a comment to report that the problem persists.';
+  messages.ar.persistenceCommentRequired = 'أضيفوا تعليقاً للإبلاغ عن استمرار المشكلة.';
+  messages.fr.neighborReopenOnly = 'Seul un voisin peut rouvrir un signalement résolu.';
+  messages.en.neighborReopenOnly = 'Only a resident can reopen a resolved report.';
+  messages.ar.neighborReopenOnly = 'يمكن للساكن فقط إعادة فتح بلاغ تم حله.';
+  messages.fr.quality = 'Service qualité';
+  messages.en.quality = 'Quality service';
+  messages.ar.quality = 'خدمة الجودة';
+  messages.fr.qualityAccount = 'Compte Service qualité';
+  messages.en.qualityAccount = 'Quality service account';
+  messages.ar.qualityAccount = 'حساب خدمة الجودة';
+  messages.fr.resolutionReview = 'Vérification de la résolution';
+  messages.en.resolutionReview = 'Resolution review';
+  messages.ar.resolutionReview = 'التحقق من الحل';
+  messages.fr.reviewPending = 'En attente de vérification par le Service qualité';
+  messages.en.reviewPending = 'Awaiting quality service review';
+  messages.ar.reviewPending = 'بانتظار مراجعة خدمة الجودة';
+  messages.fr.reviewNotDone = 'Aucune vérification enregistrée';
+  messages.en.reviewNotDone = 'No review recorded';
+  messages.ar.reviewNotDone = 'لم يتم تسجيل مراجعة';
+  messages.fr.reviewConfirmed = 'Résolution confirmée';
+  messages.en.reviewConfirmed = 'Resolution confirmed';
+  messages.ar.reviewConfirmed = 'تم تأكيد الحل';
+  messages.fr.reviewRejected = 'Le problème persiste';
+  messages.en.reviewRejected = 'The problem persists';
+  messages.ar.reviewRejected = 'المشكلة ما زالت قائمة';
+  messages.fr.confirmResolution = 'Confirmer la résolution';
+  messages.en.confirmResolution = 'Confirm resolution';
+  messages.ar.confirmResolution = 'تأكيد الحل';
+  messages.fr.problemPersists = 'Le problème persiste';
+  messages.en.problemPersists = 'The problem persists';
+  messages.ar.problemPersists = 'المشكلة ما زالت قائمة';
+  messages.fr.reviewCommentPlaceholder = 'Commentaire (obligatoire si le problème persiste)';
+  messages.en.reviewCommentPlaceholder = 'Comment (required if the problem persists)';
+  messages.ar.reviewCommentPlaceholder = 'تعليق (إلزامي إذا استمرت المشكلة)';
+  messages.fr.reopenTicket = 'Signaler que le problème persiste';
+  messages.en.reopenTicket = 'Report that the problem persists';
+  messages.ar.reopenTicket = 'الإبلاغ عن استمرار المشكلة';
+  messages.fr.reviewActionError = 'Impossible d’enregistrer la vérification.';
+  messages.en.reviewActionError = 'Could not save the review.';
+  messages.ar.reviewActionError = 'تعذّر حفظ المراجعة.';
   messages.fr.editTicket = 'Modifier le signalement';
   messages.en.editTicket = 'Edit report';
   messages.ar.editTicket = 'تعديل التبليغ';
@@ -281,6 +334,7 @@
       const headersByKey = [
         ['reference','excelReference',38],['subject','subject',34],['category','category',20],
         ['description','description',55],['location','excelLocation',24],['status','statusLabel',18],
+        ['resolutionReview','resolutionReview',32],
         ['creator','createdBy',24],['created','excelCreated',22],['updated','excelUpdated',22],
         ['resolved','excelResolved',22],['interventions','excelInterventions',58],['photoCount','excelPhotoCount',16]
       ];
@@ -291,12 +345,12 @@
         reportSheet.addRow({
           reference:ticket.id, subject:ticket.title, category:t(categoryKeys[ticket.category] || 'other'),
           description:ticket.description, location:ticketLocation(ticket),
-          status:t(statusKeys[ticket.status] || 'statusOpen'), creator:ticket.created_by_name,
+          status:t(statusKeys[ticket.status] || 'statusOpen'), resolutionReview:t(resolutionReviewKey(ticket)), creator:ticket.created_by_name,
           created:excelDate(ticket.created_at), updated:excelDate(ticket.updated_at),
           resolved:excelDate(ticket.resolved_at), interventions:updates, photoCount
         });
       }
-      styleExportSheet(reportSheet, headersByKey.length, [4,11], [8,9,10]);
+      styleExportSheet(reportSheet, headersByKey.length, [4,12], [9,10,11]);
 
       const photoSheet = workbook.addWorksheet(t('exportPhotosSheet'), {views:[{state:'frozen', ySplit:1}]});
       const photoHeaders = [t('excelReference'),t('excelTicket'),t('excelLocation'),t('excelContext'),t('excelAuthor'),t('excelDate'),t('excelPhoto')];
@@ -362,6 +416,7 @@
     document.querySelectorAll('.account-staff').forEach(el => el.classList.toggle('hidden', type !== 'staff'));
     $('accountBuilding').required = type === 'neighbor';
     $('accountApartment').required = type === 'neighbor';
+    $('qualityAccountWrap').classList.toggle('hidden', type !== 'neighbor');
     $('accountUsername').required = type === 'staff';
     $('accountDisplayName').required = true;
     $('accountRole').required = type === 'staff';
@@ -379,7 +434,7 @@
     $('accountError').textContent = '';
     try {
       const body = state.accountType === 'neighbor'
-        ? {type:'neighbor', building:$('accountBuilding').value, apartment:$('accountApartment').value, display_name:$('accountDisplayName').value, code:$('accountSecret').value}
+        ? {type:'neighbor', building:$('accountBuilding').value, apartment:$('accountApartment').value, display_name:$('accountDisplayName').value, code:$('accountSecret').value, is_quality:$('accountIsQuality').checked}
         : {type:'staff', username:$('accountUsername').value, display_name:$('accountDisplayName').value, role:$('accountRole').value, password:$('accountSecret').value};
       await api('/api/admin/accounts', {method:'POST', body:JSON.stringify(body)});
       event.target.reset();
@@ -395,7 +450,7 @@
     try {
       const photos = await compressFiles(state.photoFiles.ticket);
       const body = {title:$('title').value, category:$('category').value, description:$('description').value, photos};
-      if (state.user.role !== 'neighbor') {
+      if (!['neighbor','quality'].includes(state.user.role)) {
         body.building = $('reportedBuilding').value;
         body.apartment = $('reportedApartment').value;
       }
@@ -495,8 +550,9 @@
   }
 
   function renderIdentity() {
-    if (state.user.role === 'neighbor') {
-      $('identity').textContent = t('identityNeighbor', {name:state.user.display_name || t('neighborDefault'), apartment:state.user.apartment, building:state.user.building});
+    if (state.user.role === 'neighbor' || state.user.role === 'quality') {
+      const name = state.user.display_name || t('neighborDefault');
+      $('identity').textContent = `${t('identityNeighbor', {name, apartment:state.user.apartment, building:state.user.building})}${state.user.role==='quality' ? ` · ${t('quality')}` : ''}`;
     } else {
       $('identity').textContent = t('identityStaff', {name:state.user.display_name, role:t(roleKeys[state.user.role] || 'technician')});
     }
@@ -508,7 +564,7 @@
     renderIdentity();
     const isAdmin = state.user.role === 'admin';
     $('exportExcel').classList.toggle('hidden', !isAdmin);
-    const isStaff = state.user.role !== 'neighbor';
+    const isStaff = ['technician','admin'].includes(state.user.role);
     $('adminPanel').classList.toggle('hidden', !isAdmin);
     document.querySelectorAll('.staff-report-target').forEach(el => el.classList.toggle('hidden', !isStaff));
     $('reportedBuilding').required = isStaff;
@@ -589,7 +645,8 @@
     state.openTicketId = id;
     try {
       const {ticket, comments, photos} = await api(`/api/tickets/${encodeURIComponent(id)}`);
-      const isStaff = state.user.role !== 'neighbor';
+      const isStaff = ['technician','admin'].includes(state.user.role);
+      const isQuality = state.user.role === 'quality';
       const isAdmin = state.user.role === 'admin';
       revokePrivatePhotoUrls();
       const photoMarkup = items => items.map(photo => `<img data-photo-url="${escape(photo.url)}" alt="${escape(t('photos'))}" loading="lazy">`).join('');
@@ -602,7 +659,9 @@
         <div class="photo-grid">${photoMarkup(photos)}</div>
         <h3>${escape(t('exchanges'))}</h3>
         <div>${comments.map(comment => `<article class="comment"><strong>${escape(comment.author_name)} · ${escape(t(roleKeys[comment.author_role] || 'neighbor'))}</strong><small> — ${new Date(comment.created_at).toLocaleString(locale[state.lang])}</small><p>${escape(comment.body)}</p><div class="photo-grid">${photoMarkup(comment.photos || [])}</div></article>`).join('') || `<p class="muted">${escape(t('noComments'))}</p>`}</div>
-        ${isStaff ? `<form id="commentForm" class="actions"><textarea id="commentBody" maxlength="2000" placeholder="${escape(t('commentPlaceholder'))}"></textarea><div class="photo-picker comment-photo-picker"><button class="button secondary" type="button" data-photo-open="commentCamera">${escape(t('takePhoto'))}</button><button class="button secondary" type="button" data-photo-open="commentGallery">${escape(t('choosePhoto'))}</button><input id="commentCamera" class="photo-source" data-photo-key="comment" type="file" accept="image/*" capture="environment"><input id="commentGallery" class="photo-source" data-photo-key="comment" type="file" accept="image/*" multiple><small id="commentPhotoCount" class="photo-count"></small></div><label class="status-action"><span>${escape(t('statusLabel'))}</span><select id="ticketStatus"><option value="open" ${ticket.status==='open'?'selected':''}>${escape(t('statusOpen'))}</option><option value="in_progress" ${ticket.status==='in_progress'?'selected':''}>${escape(t('statusProgress'))}</option><option value="resolved" ${ticket.status==='resolved'?'selected':''}>${escape(t('statusResolved'))}</option></select></label><button class="button primary">${escape(t('saveUpdate'))}</button></form>` : ''}`;
+        <p class="resolution-review"><strong>${escape(t('resolutionReview'))}:</strong> ${escape(t(resolutionReviewKey(ticket)))}</p>
+        ${isStaff ? `<form id="commentForm" class="actions"><textarea id="commentBody" maxlength="2000" placeholder="${escape(t('commentPlaceholder'))}"></textarea><div class="photo-picker comment-photo-picker"><button class="button secondary" type="button" data-photo-open="commentCamera">${escape(t('takePhoto'))}</button><button class="button secondary" type="button" data-photo-open="commentGallery">${escape(t('choosePhoto'))}</button><input id="commentCamera" class="photo-source" data-photo-key="comment" type="file" accept="image/*" capture="environment"><input id="commentGallery" class="photo-source" data-photo-key="comment" type="file" accept="image/*" multiple><small id="commentPhotoCount" class="photo-count"></small></div><label class="status-action"><span>${escape(t('statusLabel'))}</span><select id="ticketStatus"><option value="open" ${ticket.status==='open'?'selected':''}>${escape(t('statusOpen'))}</option><option value="in_progress" ${ticket.status==='in_progress'?'selected':''}>${escape(t('statusProgress'))}</option><option value="resolved" ${ticket.status==='resolved'?'selected':''}>${escape(t('statusResolved'))}</option></select></label><button class="button primary">${escape(t('saveUpdate'))}</button></form>` : ''}
+        ${isQuality ? `<section class="quality-review"><h3>${escape(t('resolutionReview'))}</h3><p>${escape(t(resolutionReviewKey(ticket)))}</p><form id="qualityReviewForm" class="actions"><textarea id="qualityReviewComment" maxlength="2000" placeholder="${escape(t('reviewCommentPlaceholder'))}"></textarea><button class="button primary" type="submit" name="decision" value="confirmed">${escape(t('confirmResolution'))}</button><button class="button danger-button" type="submit" name="decision" value="persistent">${escape(t('problemPersists'))}</button></form></section>` : (!isStaff && ticket.status==='resolved' ? `<form id="neighborReopenForm" class="quality-review"><h3>${escape(t('problemPersists'))}</h3><textarea id="neighborReopenComment" maxlength="2000" required placeholder="${escape(t('reviewCommentPlaceholder'))}"></textarea><button class="button secondary" type="submit">${escape(t('reopenTicket'))}</button></form>` : '')}`;
       if (!$('detailDialog').open) $('detailDialog').showModal();
       loadPrivatePhotos();
       if (isAdmin) {
@@ -631,6 +690,32 @@
           } catch (error) { alert(error.message); event.currentTarget.disabled = false; }
         });
       }
+      if (isQuality) {
+        $('qualityReviewForm').addEventListener('submit', async event => {
+          event.preventDefault();
+          const button = event.submitter, decision = button.value, comment = $('qualityReviewComment').value.trim();
+          if (decision === 'persistent' && !comment) { $('qualityReviewComment').focus(); return; }
+          button.disabled = true;
+          try {
+            await api(`/api/tickets/${encodeURIComponent(id)}/resolution`, {method:'POST', body:JSON.stringify({decision, comment})});
+            await loadTickets();
+            await openTicket(id);
+          } catch (error) { alert(error.message); }
+          finally { button.disabled = false; }
+        });
+      } else if (!isStaff && ticket.status === 'resolved') {
+        $('neighborReopenForm').addEventListener('submit', async event => {
+          event.preventDefault();
+          const button = event.submitter;
+          button.disabled = true;
+          try {
+            await api(`/api/tickets/${encodeURIComponent(id)}/reopen`, {method:'POST', body:JSON.stringify({body:$('neighborReopenComment').value})});
+            await loadTickets();
+            await openTicket(id);
+          } catch (error) { alert(error.message); }
+          finally { button.disabled = false; }
+        });
+      }
       if (isStaff) {
         bindPhotoPicker($('commentForm'));
         $('commentForm').addEventListener('submit', async event => {
@@ -654,7 +739,7 @@
     try {
       const {accounts} = await api('/api/admin/accounts');
       $('accountList').innerHTML = accounts.map(account => {
-        const type = account.type === 'neighbor' ? t('accountNeighbor') : t('accountStaff');
+        const type = account.type === 'neighbor' ? t(account.is_quality ? 'quality' : 'accountNeighbor') : t('accountStaff');
         const name = account.display_name || (account.type === 'neighbor' ? t('nameMissing') : `${account.building} / ${account.apartment}`);
         const enabled = Boolean(account.enabled);
         const location = account.type === 'neighbor' ? ` · ${escape(account.building)} / ${escape(account.apartment)}` : '';
