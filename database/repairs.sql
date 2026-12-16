@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS repair_neighbors (
   code_salt TEXT NOT NULL,
   code_hash TEXT NOT NULL,
   is_quality INTEGER NOT NULL DEFAULT 0 CHECK (is_quality IN (0,1)),
+  is_community INTEGER NOT NULL DEFAULT 0 CHECK (is_community IN (0,1)),
   enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE(building, apartment)
