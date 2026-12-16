@@ -229,6 +229,12 @@
   messages.fr.commonAreas = 'Parties communes';
   messages.en.commonAreas = 'Common areas';
   messages.ar.commonAreas = 'الأجزاء المشتركة';
+  messages.fr.enlargePhoto = 'Agrandir la photo';
+  messages.en.enlargePhoto = 'Enlarge photo';
+  messages.ar.enlargePhoto = 'تكبير الصورة';
+  messages.fr.photoLightbox = 'Photo agrandie';
+  messages.en.photoLightbox = 'Enlarged photo';
+  messages.ar.photoLightbox = 'صورة مكبرة';
 
   function t(key, values = {}) {
     let text = messages[state.lang]?.[key] || messages.fr[key] || key;
@@ -662,7 +668,30 @@
       }
     }));
   }
+  function showPhotoLightbox(image) {
+    if (!image || image.classList.contains('photo-error') || !image.dataset.objectUrl) return;
+    $('photoLightboxImage').src = image.dataset.objectUrl;
+    $('photoLightboxImage').alt = image.alt || t('photoLightbox');
+    if (!$('photoLightbox').open) $('photoLightbox').showModal();
+  }
+  $('ticketDetail').addEventListener('click', event => {
+    const image = event.target.closest('img[data-photo-url]');
+    if (image) showPhotoLightbox(image);
+  });
+  $('ticketDetail').addEventListener('keydown', event => {
+    const image = event.target.closest('img[data-photo-url]');
+    if (image && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      showPhotoLightbox(image);
+    }
+  });
+  $('photoLightboxClose').addEventListener('click', () => $('photoLightbox').close());
+  $('photoLightbox').addEventListener('click', event => {
+    if (event.target === $('photoLightbox')) $('photoLightbox').close();
+  });
+  $('photoLightbox').addEventListener('close', () => $('photoLightboxImage').removeAttribute('src'));
   $('detailDialog').addEventListener('close', () => {
+    if ($('photoLightbox').open) $('photoLightbox').close();
     revokePrivatePhotoUrls();
     state.photoFiles.comment = [];
     state.openTicketId = null;
@@ -672,11 +701,12 @@
     state.openTicketId = id;
     try {
       const {ticket, comments, photos} = await api(`/api/tickets/${encodeURIComponent(id)}`);
+      if ($('photoLightbox').open) $('photoLightbox').close();
       const isStaff = ['technician','admin','quality','community'].includes(state.user.role);
       const canReviewResolution = ['quality','community'].includes(state.user.role);
       const isAdmin = state.user.role === 'admin';
       revokePrivatePhotoUrls();
-      const photoMarkup = items => items.map(photo => `<img data-photo-url="${escape(photo.url)}" alt="${escape(t('photos'))}" loading="lazy">`).join('');
+      const photoMarkup = items => items.map(photo => `<img data-photo-url="${escape(photo.url)}" alt="${escape(t('photos'))}" aria-label="${escape(t('enlargePhoto'))}" role="button" tabindex="0" aria-haspopup="dialog" loading="lazy">`).join('');
       $('ticketDetail').innerHTML = `
         <p class="eyebrow">${escape(t(categoryKeys[ticket.category] || 'other'))} · ${escape(ticketLocation(ticket))}</p>
         <h2>${escape(ticket.title)}</h2>
