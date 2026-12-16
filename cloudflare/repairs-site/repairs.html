@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#103f70">
   <title>Signalements | Miftah Al Bahr</title>
-  <link rel="stylesheet" href="repairs.css?v=20261216-remove-elevator">
+  <link rel="stylesheet" href="repairs.css?v=20261216-community-role">
 </head>
 <body>
   <header class="topbar">
@@ -29,9 +29,9 @@
     <section id="loginView" class="panel login-panel">
       <p class="eyebrow" data-i18n="residenceSpace">ESPACE RÉSIDENCE</p>
       <h1 data-i18n="loginTitle">Suivre un problème</h1>
-      <p class="muted" data-i18n="loginIntro">Voisins : utilisez le code remis pour votre appartement. Équipe technique et administration : connectez-vous avec votre compte.</p>
+      <p class="muted" data-i18n="loginIntro">Voisins et Community : utilisez le code de votre appartement. Administration : connectez-vous avec votre compte.</p>
       <div class="tabs">
-        <button type="button" class="tab active" data-mode="neighbor" data-i18n="neighbor">Voisin</button>
+        <button type="button" class="tab active" data-mode="neighbor" data-i18n="neighborCommunityLogin">Voisin / Community</button>
         <button type="button" class="tab" data-mode="staff" data-i18n="teamAdmin">Équipe / Admin</button>
       </div>
       <form id="loginForm" class="form-grid">
@@ -82,9 +82,9 @@
             <label class="account-neighbor"><span data-i18n="building">Immeuble</span><input id="accountBuilding" maxlength="40"></label>
             <label class="account-neighbor"><span data-i18n="apartment">Appartement</span><input id="accountApartment" maxlength="40"></label>
             <label><span data-i18n="displayName">Nom affiché</span><input id="accountDisplayName" maxlength="100"></label>
-            <label id="qualityAccountWrap" class="account-neighbor quality-account"><span><input id="accountIsQuality" type="checkbox"> <span data-i18n="qualityAccount">Compte Service qualité</span></span></label>
+            <label id="qualityAccountWrap" class="account-neighbor quality-account"><span><input id="accountIsQuality" type="checkbox"> <span data-i18n="qualityAccount">Compte Community</span></span></label>
             <label class="account-staff hidden"><span data-i18n="username">Identifiant</span><input id="accountUsername" maxlength="48" autocomplete="off"></label>
-            <label class="account-staff hidden"><span data-i18n="role">Rôle</span><select id="accountRole"><option value="technician" data-i18n="technician">Technicien</option><option value="admin" data-i18n="administrator">Administrateur</option></select></label>
+            <label class="account-staff hidden"><span data-i18n="role">Rôle</span><select id="accountRole"><option value="admin" data-i18n="administrator">Administrateur</option></select></label>
             <label id="accountSecretWrap"><span id="accountSecretLabel" data-i18n="neighborCode">Code voisin</span><input id="accountSecret" type="password" autocomplete="new-password" minlength="6"><small id="accountSecretHint" data-i18n="sixChars">6 caractères minimum.</small></label>
             <button class="button primary" type="submit" data-i18n="createReset">Créer / réinitialiser</button>
             <p id="accountError" class="error full" role="alert"></p>
@@ -108,6 +108,6 @@
 
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0" defer></script>
-  <script src="repairs.js?v=20261216-remove-elevator" defer></script>
+  <script src="repairs.js?v=20261216-community-role" defer></script>
 </body>
 </html>
