@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#103f70">
   <title>Signalements | Miftah Al Bahr</title>
-  <link rel="stylesheet" href="repairs.css?v=20261223-neighbor-change-code">
+  <link rel="stylesheet" href="repairs.css?v=20261223-report-location-choice">
 </head>
 <body>
   <header class="topbar">
@@ -92,6 +92,7 @@
       <section id="ticketFormPanel" class="panel hidden">
         <div class="panel-head"><h2 data-i18n="newReport">Nouveau signalement</h2><button type="button" class="icon" data-close="ticketFormPanel" data-i18n-aria="close" aria-label="Fermer">×</button></div>
         <form id="ticketForm" class="form-grid">
+          <label id="ticketLocationWrap" class="neighbor-report-target hidden"><span data-i18n="incidentLocation">Emplacement du signalement</span><select id="ticketLocationType" required><option value="" data-i18n="chooseLocation">Choisir un emplacement…</option><option value="apartment" data-i18n="myBuildingApartment">Immeuble / Appartement</option><option value="residence" data-i18n="residenceCommonArea">Partie commune / Résidence</option></select><small class="error location-error" data-i18n="locationRequired">Choisissez l’emplacement du signalement.</small></label>
           <label class="staff-report-target hidden"><span data-i18n="onBehalfBuilding">Immeuble concerné</span><input id="reportedBuilding" maxlength="40"></label>
           <label class="staff-report-target hidden"><span data-i18n="onBehalfApartment">Appartement concerné</span><input id="reportedApartment" maxlength="40"></label>
           <label><span data-i18n="subject">Sujet</span><input id="title" maxlength="120" data-i18n-placeholder="subjectPlaceholder" placeholder="Ex. Fuite d’eau dans le hall" required></label>
@@ -156,6 +157,6 @@
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
   <dialog id="photoLightbox" class="photo-lightbox" data-i18n-aria="photoLightbox" aria-label="Photo agrandie"><button id="photoLightboxClose" class="photo-lightbox-close" type="button" data-i18n-aria="close" aria-label="Fermer">×</button><img id="photoLightboxImage" alt="Photo agrandie"></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0" defer></script>
-  <script src="repairs.js?v=20261223-neighbor-change-code" defer></script>
+  <script src="repairs.js?v=20261223-report-location-choice" defer></script>
 </body>
 </html>

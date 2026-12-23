@@ -9,3 +9,5 @@
 .account-row.disabled-account{background:#fff1dc;border-radius:10px;padding:12px 10px;border-bottom-color:#f1c47f}
 
 .neighbor-code-panel summary{cursor:pointer;color:#153f62;font-weight:750}.neighbor-code-panel[open] summary{margin-bottom:16px}.success{color:#17633c;margin:0;font-size:.9rem}
+
+.location-error{display:none}.location-error.visible{display:block}.location-invalid select{animation:location-pulse .48s ease-in-out 3;border-color:#c84630}@keyframes location-pulse{50%{background:#ffe5de;box-shadow:0 0 0 4px #c8463030}}@media(prefers-reduced-motion:reduce){.location-invalid select{animation:none;background:#ffe5de}}
