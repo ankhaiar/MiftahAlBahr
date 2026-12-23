@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#103f70">
   <title>Signalements | Miftah Al Bahr</title>
-  <link rel="stylesheet" href="repairs.css?v=20261223-disabled-account-orange">
+  <link rel="stylesheet" href="repairs.css?v=20261223-neighbor-change-code">
 </head>
 <body>
   <header class="topbar">
@@ -50,6 +50,18 @@
         <div><p class="eyebrow" data-i18n="trackingSpace">ESPACE DE SUIVI</p><h1 data-i18n="appTitle">Travaux et signalements</h1><p id="identity" class="muted"></p></div>
         <button id="newTicket" class="button primary"><span aria-hidden="true">+</span> <span data-i18n="newReport">Nouveau signalement</span></button>
       </div>
+
+      <details id="neighborCodePanel" class="panel neighbor-code-panel hidden">
+        <summary data-i18n="changeAccessCode">Changer mon code d’accès</summary>
+        <form id="neighborCodeForm" class="form-grid compact">
+          <label><span data-i18n="currentCode">Code actuel</span><input id="currentAccessCode" type="password" autocomplete="current-password" minlength="6" required></label>
+          <label><span data-i18n="newCode">Nouveau code</span><input id="newAccessCode" type="password" autocomplete="new-password" minlength="6" required></label>
+          <label><span data-i18n="confirmCode">Confirmer le nouveau code</span><input id="confirmAccessCode" type="password" autocomplete="new-password" minlength="6" required></label>
+          <p id="neighborCodeError" class="error full" role="alert"></p>
+          <p id="neighborCodeSuccess" class="success full" role="status"></p>
+          <button class="button primary" type="submit" data-i18n="saveCode">Enregistrer le nouveau code</button>
+        </form>
+      </details>
 
       <div id="adminNavigation" class="tabs admin-navigation hidden" role="tablist">
         <button id="adminIncidentsTab" class="tab active" type="button" data-admin-view="incidents" data-i18n="incidentTab">Incidents</button>
@@ -144,6 +156,6 @@
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
   <dialog id="photoLightbox" class="photo-lightbox" data-i18n-aria="photoLightbox" aria-label="Photo agrandie"><button id="photoLightboxClose" class="photo-lightbox-close" type="button" data-i18n-aria="close" aria-label="Fermer">×</button><img id="photoLightboxImage" alt="Photo agrandie"></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0" defer></script>
-  <script src="repairs.js?v=20261223-disabled-account-orange" defer></script>
+  <script src="repairs.js?v=20261223-neighbor-change-code" defer></script>
 </body>
 </html>
