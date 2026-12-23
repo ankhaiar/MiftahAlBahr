@@ -945,7 +945,7 @@
         const enabled = Boolean(account.enabled);
         const location = account.type === 'neighbor' ? ` · ${escape(account.building)} / ${escape(account.apartment)}` : '';
         const phone = account.type === 'neighbor' && account.phone_number ? ` · ${escape(account.phone_number)}` : '';
-        return `<div class="account-row"><span><b>${escape(name)}</b><small>${location}${phone} · ${escape(type)}${enabled ? '' : ` · ${escape(t('disabled'))}`}</small></span><span class="account-actions"><button type="button" data-edit-account="${escape(account.id)}">${escape(t('editAccount'))}</button><button data-account-id="${escape(account.id)}" data-type="${escape(account.type)}" data-enabled="${enabled}">${escape(t(enabled ? 'disable' : 'enable'))}</button></span></div>`;
+        return `<div class="account-row${enabled ? '' : ' disabled-account'}"><span><b>${escape(name)}</b><small>${location}${phone} · ${escape(type)}${enabled ? '' : ` · ${escape(t('disabled'))}`}</small></span><span class="account-actions"><button type="button" data-edit-account="${escape(account.id)}">${escape(t('editAccount'))}</button><button data-account-id="${escape(account.id)}" data-type="${escape(account.type)}" data-enabled="${enabled}">${escape(t(enabled ? 'disable' : 'enable'))}</button></span></div>`;
       }).join('') || `<p class="muted">${escape(t('emptyAccounts'))}</p>`;
       document.querySelectorAll('[data-edit-account]').forEach(button => button.addEventListener('click', () => {
         const account = accounts.find(item => item.id === button.dataset.editAccount);
