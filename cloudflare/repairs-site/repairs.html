@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#103f70">
   <title>Signalements | Miftah Al Bahr</title>
-  <link rel="stylesheet" href="repairs.css?v=20261216-account-phone">
+  <link rel="stylesheet" href="repairs.css?v=20261223-edit-accounts">
 </head>
 <body>
   <header class="topbar">
@@ -120,7 +120,8 @@
             <label class="account-staff hidden"><span data-i18n="username">Identifiant</span><input id="accountUsername" maxlength="48" autocomplete="off"></label>
             <label class="account-staff hidden"><span data-i18n="role">Rôle</span><select id="accountRole"><option value="admin" data-i18n="administrator">Administrateur</option><option value="technician" data-i18n="technician">Technicien</option></select></label>
             <label id="accountSecretWrap"><span id="accountSecretLabel" data-i18n="neighborCode">Code voisin</span><input id="accountSecret" type="password" autocomplete="new-password" minlength="6"><small id="accountSecretHint" data-i18n="sixChars">6 caractères minimum.</small></label>
-            <button class="button primary" type="submit" data-i18n="createReset">Créer / réinitialiser</button>
+            <button id="accountSubmit" class="button primary" type="submit" data-i18n="createReset">Créer / réinitialiser</button>
+            <button id="cancelAccountEdit" class="button secondary hidden" type="button" data-i18n="cancelEdit">Annuler</button>
             <p id="accountError" class="error full" role="alert"></p>
           </form>
           <div id="accountList"></div>
@@ -143,6 +144,6 @@
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
   <dialog id="photoLightbox" class="photo-lightbox" data-i18n-aria="photoLightbox" aria-label="Photo agrandie"><button id="photoLightboxClose" class="photo-lightbox-close" type="button" data-i18n-aria="close" aria-label="Fermer">×</button><img id="photoLightboxImage" alt="Photo agrandie"></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0" defer></script>
-  <script src="repairs.js?v=20261216-account-phone" defer></script>
+  <script src="repairs.js?v=20261223-edit-accounts" defer></script>
 </body>
 </html>
