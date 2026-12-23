@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#103f70">
   <title>Signalements | Miftah Al Bahr</title>
-  <link rel="stylesheet" href="repairs.css?v=20261216-account-tabs">
+  <link rel="stylesheet" href="repairs.css?v=20261216-account-phone">
 </head>
 <body>
   <header class="topbar">
@@ -107,6 +107,7 @@
           <form id="accountForm" class="form-grid compact">
             <label class="account-neighbor"><span data-i18n="building">Immeuble</span><input id="accountBuilding" maxlength="40"></label>
             <label class="account-neighbor"><span data-i18n="apartment">Appartement</span><input id="accountApartment" maxlength="40"></label>
+            <label class="account-neighbor"><span data-i18n="phoneNumber">Téléphone / WhatsApp</span><input id="accountPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="32" placeholder="+212 6…"></label>
             <label><span data-i18n="displayName">Nom affiché</span><input id="accountDisplayName" maxlength="100"></label>
             <label id="serviceProfileWrap" class="account-neighbor"><span data-i18n="residentService">Service du voisin</span>
               <select id="accountService" aria-describedby="serviceProfileHint">
@@ -142,6 +143,6 @@
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
   <dialog id="photoLightbox" class="photo-lightbox" data-i18n-aria="photoLightbox" aria-label="Photo agrandie"><button id="photoLightboxClose" class="photo-lightbox-close" type="button" data-i18n-aria="close" aria-label="Fermer">×</button><img id="photoLightboxImage" alt="Photo agrandie"></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0" defer></script>
-  <script src="repairs.js?v=20261216-account-tabs" defer></script>
+  <script src="repairs.js?v=20261216-account-phone" defer></script>
 </body>
 </html>
