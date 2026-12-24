@@ -98,6 +98,18 @@
   messages.fr.emptyAccounts = 'Aucun compte créé.';
   messages.en.emptyAccounts = 'No accounts created yet.';
   messages.ar.emptyAccounts = 'لم يتم إنشاء أي حساب بعد.';
+  messages.fr.exportAccounts = 'Exporter les comptes (.xlsx)';
+  messages.en.exportAccounts = 'Export accounts (.xlsx)';
+  messages.ar.exportAccounts = 'تصدير الحسابات (.xlsx)';
+  messages.fr.accountType = 'Type de compte';
+  messages.en.accountType = 'Account type';
+  messages.ar.accountType = 'نوع الحساب';
+  messages.fr.enabledStatus = 'Actif';
+  messages.en.enabledStatus = 'Active';
+  messages.ar.enabledStatus = 'نشط';
+  messages.fr.accountsSheet = 'Comptes';
+  messages.en.accountsSheet = 'Accounts';
+  messages.ar.accountsSheet = 'الحسابات';
   messages.fr.staffOnlyComment = 'L’équipe technique, Community, le Service qualité et l’administration peuvent commenter.';
   messages.en.staffOnlyComment = 'Technicians, Community, Quality and administrators can comment.';
   messages.ar.staffOnlyComment = 'يمكن للتقنيين وCommunity وخدمة الجودة والإدارة إضافة تعليقات.';
@@ -470,6 +482,63 @@
     } catch { alert(t('exportError')); }
     finally { button.disabled = false; button.textContent = t('exportExcel'); }
   });
+  $('accountsExport').addEventListener('click', async () => {
+    const button = $('accountsExport');
+    try {
+      button.disabled = true;
+      button.textContent = t('exportProgress');
+      const {accounts} = await api('/api/admin/accounts');
+      if (!window.ExcelJS) throw new Error(t('exportError'));
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'Miftah Al Bahr';
+      workbook.created = new Date();
+      const sheet = workbook.addWorksheet(t('accountsSheet'), {views:[{state:'frozen', ySplit:1}]});
+      const columns = [
+        ['displayName','displayName',28],['type','accountType',18],['building','building',18],
+        ['apartment','apartment',18],['phone','phoneNumber',24],['username','username',24],
+        ['role','role',24],['status','connectionStatus',16],['created','excelCreated',22]
+      ];
+      sheet.columns = columns.map(([key,label,width]) => ({header:t(label),key,width}));
+      for (const account of accounts || []) {
+        const neighbor = account.type === 'neighbor';
+        const service = account.is_community ? 'community' : account.is_quality ? 'quality' : 'accountNeighbor';
+        const role = neighbor ? t(service) : t(roleKeys[account.role] || 'technician');
+        const row = sheet.addRow({
+          displayName:account.display_name || (neighbor ? t('neighborDefault') : account.username || t('accountStaff')),
+          type:t(neighbor ? 'accountNeighbor' : 'accountStaff'),
+          building:neighbor ? account.building || '' : '',
+          apartment:neighbor ? account.apartment || '' : '',
+          phone:neighbor ? account.phone_number || '' : '',
+          username:neighbor ? '' : account.username || '',
+          role,
+          status:t(account.enabled ? 'enabledStatus' : 'disabled'),
+          created:excelDate(account.created_at)
+        });
+        row.height = 30;
+        const statusCell = row.getCell(8);
+        statusCell.fill = {type:'pattern',pattern:'solid',fgColor:{argb:account.enabled?'FFDDF2E5':'FFFFE6CC'}};
+        statusCell.font = {bold:true,color:{argb:account.enabled?'FF17633C':'FF805900'}};
+      }
+      styleExportSheet(sheet, columns.length, [1,3,4,5,6,7,8], [9], 36, 8);
+      const output = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([output], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `comptes-miftah-al-bahr-${new Date().toISOString().slice(0,10)}.xlsx`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      console.error('Account export failed:', error);
+      alert(t('exportError'));
+    } finally {
+      button.disabled = false;
+      button.textContent = t('exportAccounts');
+    }
+  });
+
   document.querySelectorAll('[data-account]').forEach(button => button.addEventListener('click', () => setAccountType(button.dataset.account)));
 
   function setAccountType(type) {
@@ -613,7 +682,7 @@
     return Number.isNaN(date.getTime()) ? String(value) : date;
   }
 
-  function styleExportSheet(sheet, columnCount, wrapColumns, dateColumns = [8,9,10], bodyRowHeight = 54) {
+  function styleExportSheet(sheet, columnCount, wrapColumns, dateColumns = [8,9,10], bodyRowHeight = 54, statusColumn = 6) {
     sheet.autoFilter = {from:{row:1,column:1},to:{row:1,column:columnCount}};
     const header = sheet.getRow(1);
     header.height = 30;
@@ -633,7 +702,7 @@
       });
       for (const column of wrapColumns) row.getCell(column).alignment = {vertical:'top',wrapText:true};
       for (const column of dateColumns) row.getCell(column).numFmt = 'dd/mm/yyyy hh:mm';
-      const status = row.getCell(6);
+      const status = row.getCell(statusColumn);
       const statusColors = {'À traiter':'FFFFF0C2','Open':'FFFFF0C2','مفتوح':'FFFFF0C2','En cours':'FFDDEEFF','In progress':'FFDDEEFF','قيد الإنجاز':'FFDDEEFF','Résolu':'FFDDF2E5','Resolved':'FFDDF2E5','تم الحل':'FFDDF2E5'};
       if (statusColors[String(status.value)]) status.fill = {type:'pattern',pattern:'solid',fgColor:{argb:statusColors[String(status.value)]}};
     });
