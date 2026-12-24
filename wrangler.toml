@@ -10,3 +10,6 @@ ALLOWED_ORIGINS = "https://miftah-albahr-repairs.anissekhaiar.workers.dev,https:
 binding = "DB"
 database_name = "miftah-repairs-db"
 database_id = "9943ee98-2ad4-4476-b0c9-a9e2b6b90fbc"
+
+[triggers]
+crons = ["17 3 * * *"]

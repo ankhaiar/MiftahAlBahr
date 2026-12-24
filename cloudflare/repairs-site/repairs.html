@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#103f70">
   <title>Signalements | Miftah Al Bahr</title>
-  <link rel="stylesheet" href="repairs.css?v=20261223-report-location-choice">
+  <link rel="stylesheet" href="repairs.css?v=20261224-login-activity-export">
 </head>
 <body>
   <header class="topbar">
@@ -30,6 +30,7 @@
       <p class="eyebrow" data-i18n="residenceSpace">ESPACE RÉSIDENCE</p>
       <h1 data-i18n="loginTitle">Suivre un problème</h1>
       <p class="muted" data-i18n="loginIntro">Voisins et Community : utilisez le code de votre appartement. Administration : connectez-vous avec votre compte.</p>
+      <p class="muted privacy-note" data-i18n="activityPrivacyNotice">Lors de la connexion, la ville et le pays estimés sont enregistrés pour l’administration pendant 30 jours.</p>
       <div class="tabs">
         <button type="button" class="tab active" data-mode="neighbor" data-i18n="neighborCommunityLogin">Voisin / Service qualité / Community</button>
         <button type="button" class="tab" data-mode="staff" data-i18n="teamAdmin">Équipe / Admin</button>
@@ -67,7 +68,15 @@
         <button id="adminIncidentsTab" class="tab active" type="button" data-admin-view="incidents" data-i18n="incidentTab">Incidents</button>
         <button id="adminDashboardTab" class="tab" type="button" data-admin-view="dashboard" data-i18n="dashboardTab">Tableau de bord</button>
         <button id="adminAccountsTab" class="tab" type="button" data-admin-view="accounts" data-i18n="accountsTab">Gestion des comptes</button>
+        <button id="adminActivityTab" class="tab" type="button" data-admin-view="activity" data-i18n="activityTab">Connexions</button>
       </div>
+
+      <section id="activityPanel" class="panel hidden" aria-labelledby="activityHeading">
+        <div class="panel-head"><div><p class="eyebrow" data-i18n="administration">ADMINISTRATION</p><h2 id="activityHeading" data-i18n="activityTitle">Activité des connexions</h2></div><div class="activity-actions"><button id="activityExport" class="button primary" type="button" data-i18n="exportActivity">Exporter l’historique</button><button id="activityRefresh" class="button secondary" type="button" data-i18n="refreshDashboard">Actualiser</button></div></div>
+        <p class="muted" data-i18n="activityPrivacyNotice">Ville et pays estimés par Cloudflare ; aucune adresse IP n’est conservée. Historique gardé 30 jours.</p>
+        <p id="activityError" class="error" role="alert"></p>
+        <div class="dashboard-table-wrap"><table class="dashboard-table activity-table"><thead><tr><th data-i18n="account">Compte</th><th data-i18n="role">Rôle</th><th data-i18n="connectionLocation">Ville / pays</th><th data-i18n="lastConnection">Connexion</th><th data-i18n="lastActivity">Dernière activité</th><th data-i18n="connectionStatus">État</th></tr></thead><tbody id="activityRows"></tbody></table></div>
+      </section>
 
       <section id="dashboardPanel" class="panel hidden" aria-labelledby="dashboardHeading">
         <div class="panel-head"><div><p class="eyebrow" data-i18n="administration">ADMINISTRATION</p><h2 id="dashboardHeading" data-i18n="dashboardTitle">Vue globale des incidents</h2></div><button id="dashboardRefresh" class="button secondary" type="button" data-i18n="refreshDashboard">Actualiser</button></div>
@@ -157,6 +166,6 @@
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
   <dialog id="photoLightbox" class="photo-lightbox" data-i18n-aria="photoLightbox" aria-label="Photo agrandie"><button id="photoLightboxClose" class="photo-lightbox-close" type="button" data-i18n-aria="close" aria-label="Fermer">×</button><img id="photoLightboxImage" alt="Photo agrandie"></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0" defer></script>
-  <script src="repairs.js?v=20261223-report-location-choice" defer></script>
+  <script src="repairs.js?v=20261224-login-activity-export" defer></script>
 </body>
 </html>
