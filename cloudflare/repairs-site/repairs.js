@@ -861,6 +861,18 @@
     root.innerHTML = values.map(item => `<div class="chart-bar-row"><span>${escape(labelFor(item.label))}</span><div class="chart-bar-track"><i style="width:${Math.max(3,Math.round(item.count/max*100))}%"></i></div><b>${item.count}</b></div>`).join('');
   }
 
+  function incidentAgeClass(ticket, now = Date.now()) {
+    if (!['open','in_progress'].includes(ticket.status)) return '';
+    const value = String(ticket.created_at || '');
+    const normalized = value.includes('T') ? value : value.includes(' ') ? `${value.replace(' ','T')}Z` : `${value}T00:00:00Z`;
+    const created = new Date(normalized).getTime();
+    if (!Number.isFinite(created) || created > now) return '';
+    const age = now - created;
+    if (age >= 14 * 24 * 60 * 60 * 1000) return 'ticket-age-critical';
+    if (age >= 7 * 24 * 60 * 60 * 1000) return 'ticket-age-warning';
+    return '';
+  }
+
   function renderDashboard() {
     const data = state.dashboardData;
     if (!data || state.user?.role !== 'admin') return;
@@ -924,7 +936,7 @@
         ...activities.filter(item=>item.action!=='comment_added').map(item=>({at:item.created_at,name:item.actor_name,role:t(roleKeys[item.actor_role]||(item.actor_type==='staff'?'accountStaff':'neighbor')),label:dashboardActionLabel(item),body:dashboardActionDetails(item)}))
       ].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
       const events = history.map(item=>`<li><small>${escape(dashboardDate(item.at))}</small><b>${escape(item.name||'—')} · ${escape(item.role)}</b><span>${escape(item.label)}</span>${item.body?`<p>${escape(item.body)}</p>`:''}</li>`).join('');
-      return `<tr><td><strong>${escape(ticket.title)}</strong><small>${escape(t(categoryKeys[ticket.category]||'other'))} · ${escape(ticketLocation(ticket))}</small><small>${escape(ticket.description)}</small><details><summary>${escape(dt('activityDetails'))} (${history.length})</summary><p><b>${escape(dt('openedBy'))}:</b> ${escape(ticket.created_by_name)} · ${escape(dashboardDate(ticket.created_at))}</p><ol class="dashboard-timeline">${events||`<li>${escape(dt('noInterveners'))}</li>`}</ol><button class="button secondary" type="button" data-dashboard-ticket="${escape(ticket.id)}">${escape(dt('openTicket'))}</button></details></td><td>${escape(ticket.created_by_name)}<small>${escape(dashboardDate(ticket.created_at))}</small></td><td>${participants.length?participants.map(escape).join('<br>'):escape(dt('noInterveners'))}</td><td>${escape(review)}</td><td><span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status]||'statusOpen'))}</span></td></tr>`;
+      return `<tr class="${incidentAgeClass(ticket)}"><td><strong>${escape(ticket.title)}</strong><small>${escape(t(categoryKeys[ticket.category]||'other'))} · ${escape(ticketLocation(ticket))}</small><small>${escape(ticket.description)}</small><details><summary>${escape(dt('activityDetails'))} (${history.length})</summary><p><b>${escape(dt('openedBy'))}:</b> ${escape(ticket.created_by_name)} · ${escape(dashboardDate(ticket.created_at))}</p><ol class="dashboard-timeline">${events||`<li>${escape(dt('noInterveners'))}</li>`}</ol><button class="button secondary" type="button" data-dashboard-ticket="${escape(ticket.id)}">${escape(dt('openTicket'))}</button></details></td><td>${escape(ticket.created_by_name)}<small>${escape(dashboardDate(ticket.created_at))}</small></td><td>${participants.length?participants.map(escape).join('<br>'):escape(dt('noInterveners'))}</td><td>${escape(review)}</td><td><span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status]||'statusOpen'))}</span></td></tr>`;
     }).join('') : `<tr><td colspan="5" class="muted">${escape(dt('noDashboardTickets'))}</td></tr>`;
     $('dashboardRows').querySelectorAll('[data-dashboard-ticket]').forEach(button=>button.addEventListener('click',()=>openTicket(button.dataset.dashboardTicket)));
   }
@@ -964,7 +976,7 @@
     const filter = $('statusFilter').value;
     const list = state.tickets.filter(ticket => !filter || ticket.status === filter);
     $('ticketList').innerHTML = list.length ? list.map(ticket => `
-      <article class="ticket-card" tabindex="0" role="button" data-ticket="${escape(ticket.id)}" aria-label="${escape(ticket.title)}">
+      <article class="ticket-card ${incidentAgeClass(ticket)}" tabindex="0" role="button" data-ticket="${escape(ticket.id)}" aria-label="${escape(ticket.title)}">
         <div class="ticket-card-head"><div><h3>${escape(ticket.title)}</h3>
           <div class="meta"><span>${escape(t(categoryKeys[ticket.category] || 'other'))}</span><span>·</span><span>${escape(ticketLocation(ticket))}</span><span>·</span><span>${new Date(ticket.created_at).toLocaleDateString(locale[state.lang])}</span></div>
         </div><span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status] || 'statusOpen'))}</span></div>

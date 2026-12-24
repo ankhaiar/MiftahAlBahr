@@ -13,3 +13,5 @@
 .location-error{display:none}.location-error.visible{display:block}.location-invalid select{animation:location-pulse .48s ease-in-out 3;border-color:#c84630}@keyframes location-pulse{50%{background:#ffe5de;box-shadow:0 0 0 4px #c8463030}}@media(prefers-reduced-motion:reduce){.location-invalid select{animation:none;background:#ffe5de}}
 
 .activity-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}@media(max-width:620px){.activity-actions{width:100%}.activity-actions .button{flex:1}}
+
+.ticket-card.ticket-age-warning{background:#fff2d6;border-color:#e3a023;border-inline-start:6px solid #e3a023}.ticket-card.ticket-age-critical{background:#ffe5e2;border-color:#d94b40;border-inline-start:6px solid #d94b40}.dashboard-table tr.ticket-age-warning>td{background:#fff2d6}.dashboard-table tr.ticket-age-warning>td:first-child{box-shadow:inset 5px 0 #e3a023}.dashboard-table tr.ticket-age-critical>td{background:#ffe5e2}.dashboard-table tr.ticket-age-critical>td:first-child{box-shadow:inset 5px 0 #d94b40}
