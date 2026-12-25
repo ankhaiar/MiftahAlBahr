@@ -15,3 +15,5 @@
 .activity-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}@media(max-width:620px){.activity-actions{width:100%}.activity-actions .button{flex:1}}
 
 .ticket-card.ticket-age-warning{background:#fff2d6;border-color:#e3a023;border-inline-start:6px solid #e3a023}.ticket-card.ticket-age-critical{background:#ffe5e2;border-color:#d94b40;border-inline-start:6px solid #d94b40}.dashboard-table tr.ticket-age-warning>td{background:#fff2d6}.dashboard-table tr.ticket-age-warning>td:first-child{box-shadow:inset 5px 0 #e3a023}.dashboard-table tr.ticket-age-critical>td{background:#ffe5e2}.dashboard-table tr.ticket-age-critical>td:first-child{box-shadow:inset 5px 0 #d94b40}
+
+.ticket-reference{display:inline-block;margin-inline-end:.4em;font-size:.78em;font-weight:800;letter-spacing:.03em;color:#527083;white-space:nowrap;font-variant-numeric:tabular-nums}

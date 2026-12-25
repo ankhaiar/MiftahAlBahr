@@ -423,7 +423,7 @@
         const updates = (ticket.comments || []).map(comment => `${comment.created_at} — ${comment.author_name}: ${comment.body}`).join('\n');
         const photoCount = (ticket.photos || []).length + (ticket.comments || []).reduce((sum,comment) => sum + (comment.photos || []).length,0);
         reportSheet.addRow({
-          reference:ticket.id, subject:ticket.title, category:t(categoryKeys[ticket.category] || 'other'),
+          reference:ticketReference(ticket) || ticket.id, subject:ticket.title, category:t(categoryKeys[ticket.category] || 'other'),
           description:ticket.description, location:ticketLocation(ticket),
           status:t(statusKeys[ticket.status] || 'statusOpen'), resolutionReview:t(resolutionReviewKey(ticket)), creator:ticket.created_by_name,
           created:excelDate(ticket.created_at), updated:excelDate(ticket.updated_at),
@@ -442,7 +442,7 @@
         for (const comment of ticket.comments || []) for (const photo of comment.photos || []) photoRows.push({ticket,photo,context:t('photoIntervention'),author:comment.author_name});
       }
       for (const item of photoRows) {
-        const row = photoSheet.addRow([item.ticket.id,item.ticket.title,ticketLocation(item.ticket),item.context,item.author,excelDate(item.photo.created_at),t('excelPhoto')]);
+        const row = photoSheet.addRow([ticketReference(item.ticket) || item.ticket.id,item.ticket.title,ticketLocation(item.ticket),item.context,item.author,excelDate(item.photo.created_at),t('excelPhoto')]);
         row.alignment = {vertical:'middle',wrapText:true};
       }
       styleExportSheet(photoSheet, photoHeaders.length, [2,3,4,5], [6], 66);
@@ -936,7 +936,7 @@
         ...activities.filter(item=>item.action!=='comment_added').map(item=>({at:item.created_at,name:item.actor_name,role:t(roleKeys[item.actor_role]||(item.actor_type==='staff'?'accountStaff':'neighbor')),label:dashboardActionLabel(item),body:dashboardActionDetails(item)}))
       ].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
       const events = history.map(item=>`<li><small>${escape(dashboardDate(item.at))}</small><b>${escape(item.name||'—')} · ${escape(item.role)}</b><span>${escape(item.label)}</span>${item.body?`<p>${escape(item.body)}</p>`:''}</li>`).join('');
-      return `<tr class="${incidentAgeClass(ticket)}"><td><strong>${escape(ticket.title)}</strong><small>${escape(t(categoryKeys[ticket.category]||'other'))} · ${escape(ticketLocation(ticket))}</small><small>${escape(ticket.description)}</small><details><summary>${escape(dt('activityDetails'))} (${history.length})</summary><p><b>${escape(dt('openedBy'))}:</b> ${escape(ticket.created_by_name)} · ${escape(dashboardDate(ticket.created_at))}</p><ol class="dashboard-timeline">${events||`<li>${escape(dt('noInterveners'))}</li>`}</ol><button class="button secondary" type="button" data-dashboard-ticket="${escape(ticket.id)}">${escape(dt('openTicket'))}</button></details></td><td>${escape(ticket.created_by_name)}<small>${escape(dashboardDate(ticket.created_at))}</small></td><td>${participants.length?participants.map(escape).join('<br>'):escape(dt('noInterveners'))}</td><td>${escape(review)}</td><td><span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status]||'statusOpen'))}</span></td></tr>`;
+      return `<tr class="${incidentAgeClass(ticket)}"><td><strong><span class="ticket-reference">${escape(ticketReference(ticket))}</span> ${escape(ticket.title)}</strong><small>${escape(t(categoryKeys[ticket.category]||'other'))} · ${escape(ticketLocation(ticket))}</small><small>${escape(ticket.description)}</small><details><summary>${escape(dt('activityDetails'))} (${history.length})</summary><p><b>${escape(dt('openedBy'))}:</b> ${escape(ticket.created_by_name)} · ${escape(dashboardDate(ticket.created_at))}</p><ol class="dashboard-timeline">${events||`<li>${escape(dt('noInterveners'))}</li>`}</ol><button class="button secondary" type="button" data-dashboard-ticket="${escape(ticket.id)}">${escape(dt('openTicket'))}</button></details></td><td>${escape(ticket.created_by_name)}<small>${escape(dashboardDate(ticket.created_at))}</small></td><td>${participants.length?participants.map(escape).join('<br>'):escape(dt('noInterveners'))}</td><td>${escape(review)}</td><td><span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status]||'statusOpen'))}</span></td></tr>`;
     }).join('') : `<tr><td colspan="5" class="muted">${escape(dt('noDashboardTickets'))}</td></tr>`;
     $('dashboardRows').querySelectorAll('[data-dashboard-ticket]').forEach(button=>button.addEventListener('click',()=>openTicket(button.dataset.dashboardTicket)));
   }
@@ -977,7 +977,7 @@
     const list = state.tickets.filter(ticket => !filter || ticket.status === filter);
     $('ticketList').innerHTML = list.length ? list.map(ticket => `
       <article class="ticket-card ${incidentAgeClass(ticket)}" tabindex="0" role="button" data-ticket="${escape(ticket.id)}" aria-label="${escape(ticket.title)}">
-        <div class="ticket-card-head"><div><h3>${escape(ticket.title)}</h3>
+        <div class="ticket-card-head"><div><h3><span class="ticket-reference">${escape(ticketReference(ticket))}</span> ${escape(ticket.title)}</h3>
           <div class="meta"><span>${escape(t(categoryKeys[ticket.category] || 'other'))}</span><span>·</span><span>${escape(ticketLocation(ticket))}</span><span>·</span><span>${new Date(ticket.created_at).toLocaleDateString(locale[state.lang])}</span></div>
         </div><span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status] || 'statusOpen'))}</span></div>
         <p>${escape(ticket.description)}</p>
@@ -987,6 +987,10 @@
       el.addEventListener('click', () => openTicket(el.dataset.ticket));
       el.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openTicket(el.dataset.ticket); } });
     });
+  }
+
+  function ticketReference(ticket) {
+    return ticket.public_reference ? `#${ticket.public_reference}` : '';
   }
 
   function ticketLocation(ticket) {
@@ -1068,7 +1072,7 @@
       const photoMarkup = items => items.map(photo => `<img data-photo-url="${escape(photo.url)}" alt="${escape(t('photos'))}" aria-label="${escape(t('enlargePhoto'))}" role="button" tabindex="0" aria-haspopup="dialog" loading="lazy">`).join('');
       $('ticketDetail').innerHTML = `
         <p class="eyebrow">${escape(t(categoryKeys[ticket.category] || 'other'))} · ${escape(ticketLocation(ticket))}</p>
-        <h2>${escape(ticket.title)}</h2>
+        <h2><span class="ticket-reference">${escape(ticketReference(ticket))}</span> ${escape(ticket.title)}</h2>
         ${isAdmin ? `<div class="admin-ticket-actions"><button id="editTicketToggle" class="button secondary" type="button">${escape(t('editTicket'))}</button><button id="deleteTicket" class="button danger-button" type="button">${escape(t('deleteTicket'))}</button></div><form id="editTicketForm" class="form-grid ticket-edit-form hidden"><label>${escape(t('subject'))}<input name="title" maxlength="120" required value="${escape(ticket.title)}"></label><label>${escape(t('category'))}<select name="category" required>${Object.entries(categoryKeys).filter(([category])=>category!=='Ascenseur'||ticket.category===category).map(([category,key])=>`<option value="${escape(category)}" ${ticket.category===category?'selected':''}>${escape(t(key))}</option>`).join('')}</select></label><label>${escape(t('building'))}<input name="building" maxlength="40" required value="${escape(ticket.building)}"></label><label>${escape(t('apartment'))}<input name="apartment" maxlength="40" required value="${escape(ticket.apartment)}"></label><label class="full">${escape(t('description'))}<textarea name="description" maxlength="3000" rows="5" required>${escape(ticket.description)}</textarea></label><div class="actions full"><button class="button primary" type="submit">${escape(t('saveTicket'))}</button><button id="cancelTicketEdit" class="button secondary" type="button">${escape(t('close'))}</button></div></form>` : ''}
         <p class="meta">${escape(t('statusLabel'))} : <span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status] || 'statusOpen'))}</span> · ${escape(t('createdBy'))} ${escape(ticket.created_by_name)} · ${new Date(ticket.created_at).toLocaleString(locale[state.lang])}</p>
         <p class="detail-description">${escape(ticket.description)}</p>

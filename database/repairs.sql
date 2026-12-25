@@ -55,6 +55,20 @@ CREATE TABLE IF NOT EXISTS repair_tickets (
 CREATE INDEX IF NOT EXISTS idx_repair_tickets_unit ON repair_tickets(building, apartment, updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_repair_tickets_status ON repair_tickets(status, updated_at DESC);
 
+
+CREATE TABLE IF NOT EXISTS repair_ticket_references (
+  ticket_id TEXT PRIMARY KEY REFERENCES repair_tickets(id) ON DELETE CASCADE,
+  public_reference TEXT NOT NULL UNIQUE,
+  month_year TEXT NOT NULL,
+  sequence_number INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(month_year, sequence_number)
+);
+CREATE TABLE IF NOT EXISTS repair_ticket_reference_counters (
+  month_year TEXT PRIMARY KEY,
+  last_sequence INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS repair_comments (
   id TEXT PRIMARY KEY,
   ticket_id TEXT NOT NULL REFERENCES repair_tickets(id) ON DELETE CASCADE,
