@@ -49,6 +49,7 @@
     <section id="appView" class="hidden">
       <div class="welcome">
         <div><p class="eyebrow" data-i18n="trackingSpace">ESPACE DE SUIVI</p><h1 data-i18n="appTitle">Travaux et signalements</h1><p id="identity" class="muted"></p></div>
+        <button id="pushToggle" class="button secondary" type="button" data-i18n="enableNotifications">Activer les notifications</button>
         <button id="newTicket" class="button primary"><span aria-hidden="true">+</span> <span data-i18n="newReport">Nouveau signalement</span></button>
       </div>
 
@@ -166,6 +167,6 @@
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
   <dialog id="photoLightbox" class="photo-lightbox" data-i18n-aria="photoLightbox" aria-label="Photo agrandie"><button id="photoLightboxClose" class="photo-lightbox-close" type="button" data-i18n-aria="close" aria-label="Fermer">×</button><img id="photoLightboxImage" alt="Photo agrandie"></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0-miftah1" defer></script>
-  <script src="repairs.js?v=20261224-ticket-reference" defer></script>
+  <script src="repairs.js?v=20261224-web-push" defer></script>
 </body>
 </html>
