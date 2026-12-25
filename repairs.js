@@ -1100,7 +1100,7 @@
       const {ticket, comments, photos} = await api(`/api/tickets/${encodeURIComponent(id)}`);
       if ($('photoLightbox').open) $('photoLightbox').close();
       const isStaff = ['technician','admin','quality','community'].includes(state.user.role);
-      const canComment = isStaff || (state.user.type==='neighbor' && ticket.created_by_type==='neighbor' && ticket.created_by_id===state.user.id);
+      const canComment = isStaff || (state.user.role==='neighbor' && ticket.created_by_type==='neighbor' && ticket.created_by_id===state.user.id);
       const canReviewResolution = ['quality','community'].includes(state.user.role);
       const isAdmin = state.user.role === 'admin';
       revokePrivatePhotoUrls();
