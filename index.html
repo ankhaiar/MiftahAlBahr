@@ -3,9 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0e5268">
+  <meta name="theme-color" content="#103f70">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/miftah-app-icon-192.png">
+  <link rel="apple-touch-icon" href="assets/miftah-app-icon-192.png">
   <title>Miftah Al Bahr | Accueil</title>
-  <link rel="stylesheet" href="site/style.css?v=20261215-portal">
+  <link rel="stylesheet" href="site/style.css?v=20261226-pwa">
 </head>
 <body>
   <header>
@@ -17,6 +22,7 @@
           <button type="button" data-lang="ar" aria-label="العربية">العربية</button>
           <button type="button" data-lang="en" aria-label="English">EN</button>
         </div>
+        <button class="install-link" type="button" data-pwa-install>Installer l’application</button>
         <a class="admin-link" href="portal-admin.html" id="adminlink">Administration</a>
       </div>
     </nav>
@@ -34,5 +40,6 @@
   </main>
   <footer>Miftah Al Bahr · Community portal</footer>
   <script src="site/site.js?v=20261215-portal"></script>
+  <script src="pwa-install.js?v=20261226-pwa1"></script>
 </body>
 </html>

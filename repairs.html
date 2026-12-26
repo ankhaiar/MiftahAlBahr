@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#103f70">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/miftah-app-icon-192.png">
+  <link rel="apple-touch-icon" href="assets/miftah-app-icon-192.png">
   <title>Signalements | Miftah Al Bahr</title>
   <link rel="stylesheet" href="repairs.css?v=20261224-login-activity-export">
 </head>
@@ -20,6 +25,7 @@
           <option value="ar">العربية</option>
         </select>
       </label>
+      <button class="button light install-app-button" type="button" data-pwa-install>Installer l’application</button>
       <button id="logout" class="button light hidden" data-i18n="logout">Déconnexion</button>
     </div>
   </header>
@@ -168,5 +174,6 @@
   <dialog id="photoLightbox" class="photo-lightbox" data-i18n-aria="photoLightbox" aria-label="Photo agrandie"><button id="photoLightboxClose" class="photo-lightbox-close" type="button" data-i18n-aria="close" aria-label="Fermer">×</button><img id="photoLightboxImage" alt="Photo agrandie"></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0-miftah1" defer></script>
   <script src="repairs.js?v=20261224-comments-admin2" defer></script>
+  <script src="pwa-install.js?v=20261226-pwa1" defer></script>
 </body>
 </html>
