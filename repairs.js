@@ -12,6 +12,7 @@
     token: sessionStorage.getItem('repairs-session') || '',
     user: null,
     tickets: [],
+    statuses: [],
     dashboardData: null,
     adminView: 'incidents',
     heartbeatTimer: null,
@@ -37,6 +38,11 @@
       headerTitle:'التبليغات وتتبع الأشغال',languageLabel:'اللغة',logout:'تسجيل الخروج',residenceSpace:'فضاء الإقامة',loginTitle:'تتبّع مشكلة',loginIntro:'السكان وخدمة الجودة وCommunity: استخدموا رمز الشقة. الإدارة: سجّلوا الدخول بحسابكم.',neighbor:'ساكن',teamAdmin:'Community / الإدارة',building:'العمارة',apartment:'الشقة',phoneNumber:'الهاتف / واتساب',apartmentCode:'رمز دخول الشقة',sixChars:'6 أحرف على الأقل.',username:'اسم المستخدم',password:'كلمة المرور',signIn:'تسجيل الدخول',trackingSpace:'فضاء التتبع',appTitle:'الأشغال والتبليغات',newReport:'تبليغ جديد',incidentLocation:'موقع التبليغ',chooseLocation:'اختاروا الموقع…',myBuildingApartment:'العمارة / الشقة',residenceCommonArea:'الأجزاء المشتركة / الإقامة',locationRequired:'يرجى اختيار موقع التبليغ.',close:'إغلاق',onBehalfBuilding:'العمارة المعنية',onBehalfApartment:'الشقة المعنية',subject:'الموضوع',subjectPlaceholder:'مثال: تسرب ماء في مدخل العمارة',category:'الفئة',plumbing:'السباكة',electricity:'الكهرباء',elevator:'المصعد',cleanliness:'النظافة',landscaping:'المساحات الخضراء',security:'السلامة',other:'أخرى',description:'الوصف',descriptionPlaceholder:'صفوا المشكلة وموقعها…',photos:'الصور',autoCompress:'تُضغط الصور تلقائياً قبل الإرسال',photoHint:'حتى 4 صور، بدقة 1600 بكسل وبحجم 350 كيلوبايت لكل صورة (WebP).',submitReport:'إرسال التبليغ',administration:'الإدارة',manageAccess:'إدارة الحسابات',activityTab:'الاتصالات',activityTitle:'نشاط تسجيل الدخول',activityPrivacyNotice:'تقدّر Cloudflare المدينة والبلد. لا يُحفظ عنوان IP، ويُحتفظ بالسجل لمدة 30 يوماً.',account:'الحساب',city:'المدينة',country:'البلد',connectionLocation:'المدينة / البلد',lastConnection:'تسجيل الدخول',lastActivity:'آخر نشاط',connectionStatus:'الحالة',active:'نشط',inactive:'غير نشط',unknownLocation:'غير متاح',activityEmpty:'لا توجد اتصالات مسجلة خلال آخر 30 يوماً.',exportActivity:'تصدير السجل',exportActivityProgress:'جارٍ تجهيز التصدير…',showAccounts:'عرض الحسابات',hideAccounts:'إخفاء الحسابات',neighborAccess:'حسابات السكان',teamAccounts:'حسابات الفريق',displayName:'الاسم الظاهر',saveName:'حفظ الاسم',nameMissing:'الاسم مطلوب',neighborDefault:'ساكن',role:'الدور',technician:'تقني',administrator:'مدير',neighborCode:'رمز الساكن',changeAccessCode:'تغيير رمز الدخول',currentCode:'الرمز الحالي',newCode:'الرمز الجديد',confirmCode:'تأكيد الرمز الجديد',saveCode:'حفظ الرمز الجديد',codesDoNotMatch:'الرمزان الجديدان غير متطابقين.',codeChanged:'تم تغيير رمز الدخول.',currentCodeIncorrect:'الرمز الحالي غير صحيح.',temporaryPassword:'كلمة مرور مؤقتة',createReset:'إنشاء / إعادة ضبط',editAccount:'تعديل',saveChanges:'حفظ التعديلات',cancelEdit:'إلغاء',recentReports:'أحدث التبليغات',allStatuses:'كل الحالات',statusOpen:'مفتوح',statusProgress:'قيد الإنجاز',statusResolved:'تم الحل',statusLabel:'الحالة',createdBy:'أنشأه',exchanges:'المتابعة',noComments:'لا توجد تعليقات بعد.',commentPlaceholder:'أضيفوا تعليقاً أو تقرير التدخل…',commentNotFound:'التعليق غير موجود.',commentEmpty:'لا يمكن أن يكون التعليق فارغاً.',editComment:'تعديل',deleteComment:'حذف',confirmDeleteComment:'هل تريد حذف هذا التعليق والصور المرتبطة به؟',publish:'نشر',updateStatus:'تحديث الحالة',commentsCount:'{{count}} تعليق',reportedBy:'أبلغ عنه {{name}}',emptyTickets:'لا توجد تبليغات في هذه القائمة.',accountNeighbor:'ساكن',accountStaff:'الفريق',disabled:'معطّل',enable:'إعادة التفعيل',disable:'تعطيل',identityNeighbor:'{{name}} · الشقة {{apartment}}، العمارة {{building}}',identityStaff:'تم تسجيل الدخول: {{name}} · {{role}}',setupError:'يجب نشر الخدمة وربطها بهذه الصفحة قبل تسجيل الدخول.',networkError:'تعذّر الاتصال. تحققوا من اتصال الإنترنت.',requestFailed:'تعذّر إتمام الطلب (الخطأ {{status}}).',invalidOrigin:'هذا المصدر غير مسموح به.',invalidRequest:'الطلب غير صالح.',neighborFieldsRequired:'العمارة والشقة والاسم الظاهر ورمز دخول من 6 أحرف على الأقل مطلوبة.',tooManyAttempts:'محاولات كثيرة. أعيدوا المحاولة بعد 15 دقيقة.',invalidNeighborLogin:'العمارة أو الشقة أو رمز الدخول غير صحيح.',invalidStaffLogin:'اسم المستخدم أو كلمة المرور غير صحيحة.',sessionExpired:'انتهت الجلسة. سجّلوا الدخول من جديد.',loginRequired:'يرجى تسجيل الدخول للمتابعة.',ticketFieldsRequired:'الموضوع والوصف والعمارة والشقة مطلوبة.',invalidCategory:'الفئة غير صالحة.',ticketNotFound:'التبليغ غير موجود.',staffOnlyComment:'يمكن للفريق التقني أو الإدارة فقط إضافة تعليق.',commentRequired:'أضيفوا تعليقاً أو صورة.',staffOnlyStatus:'يمكن للفريق التقني أو الإدارة فقط تغيير الحالة.',invalidStatus:'الحالة غير صالحة.',photoNotFound:'الصورة غير موجودة.',photoReadError:'تعذّر تحميل الصورة.',codeTooShort:'يجب أن يتكوّن رمز الساكن من 6 أحرف على الأقل.',staffFieldsRequired:'اسم المستخدم والاسم والدور وكلمة مرور من 12 حرفاً على الأقل مطلوبة.',invalidAccountType:'نوع الحساب غير صالح.',cannotDisableSelf:'لا يمكن تعطيل حسابك الخاص.',routeNotFound:'الصفحة غير موجودة.',serverError:'حدث خطأ في الخدمة.',maxFourPhotos:'اختاروا 4 صور كحد أقصى.',imagesOnly:'يجب أن تكون المرفقات صوراً.',sourceTooLarge:'يجب ألا يتجاوز حجم الصورة الأصلية 20 ميغابايت.',compressedTooLarge:'ما زال حجم إحدى الصور كبيراً بعد الضغط.',imageReadError:'تعذّرت قراءة الصورة.',secureUploadError:'تعذّر حفظ الصورة بشكل آمن.',invalidPhoto:'الصورة غير صالحة أو يتجاوز حجمها 350 كيلوبايت.',photoSizeMismatch:'حجم الصورة غير متطابق.'
     }
   };
+
+
+  Object.assign(messages.fr,{statusConfigTab:'Statuts',statusConfigTitle:'Configuration des statuts',addStatus:'Ajouter un statut',statusConfigHint:'Chaque statut est rattaché à une étape du workflow. Seul l’admin peut rouvrir un incident clôturé.',statusCode:'Identifiant',workflowStage:'Étape du workflow',statusFrench:'Libellé français',statusEnglish:'Libellé anglais',statusArabic:'Libellé arabe',statusColor:'Couleur',displayOrder:'Ordre d’affichage',allowedRoles:'Rôles autorisés à appliquer ce statut',statusEnabled:'Statut actif',statusSaved:'Configuration enregistrée.',statusEdit:'Modifier',statusNew:'Nouveau statut'});
+  Object.assign(messages.en,{statusConfigTab:'Statuses',statusConfigTitle:'Status configuration',addStatus:'Add status',statusConfigHint:'Each display status belongs to a workflow stage. Only admins can reopen a closed incident.',statusCode:'Identifier',workflowStage:'Workflow stage',statusFrench:'French label',statusEnglish:'English label',statusArabic:'Arabic label',statusColor:'Color',displayOrder:'Display order',allowedRoles:'Roles allowed to apply this status',statusEnabled:'Status enabled',statusSaved:'Configuration saved.',statusEdit:'Edit',statusNew:'New status'});
+  Object.assign(messages.ar,{statusConfigTab:'الحالات',statusConfigTitle:'إعداد الحالات',addStatus:'إضافة حالة',statusConfigHint:'ترتبط كل حالة بمرحلة من سير العمل. المدير فقط يمكنه إعادة فتح التبليغ المغلق.',statusCode:'المعرّف',workflowStage:'مرحلة سير العمل',statusFrench:'التسمية بالفرنسية',statusEnglish:'التسمية بالإنجليزية',statusArabic:'التسمية بالعربية',statusColor:'اللون',displayOrder:'ترتيب العرض',allowedRoles:'الأدوار المسموح لها بتطبيق هذه الحالة',statusEnabled:'الحالة مفعلة',statusSaved:'تم حفظ الإعدادات.',statusEdit:'تعديل',statusNew:'حالة جديدة'});
 
   const serverErrors = {
     'Origine non autorisée.':'invalidOrigin',
@@ -299,6 +305,7 @@
     updateAccountFormLanguage();
     if (state.user) {
       renderIdentity();
+      renderStatusFilter();
       renderTickets();
       if (state.user.role === 'admin' && state.adminView === 'dashboard') renderDashboard();
       if (state.user.role === 'admin' && state.adminView === 'accounts') loadAccounts();
@@ -453,7 +460,7 @@
         reportSheet.addRow({
           reference:ticketReference(ticket) || ticket.id, subject:ticket.title, category:t(categoryKeys[ticket.category] || 'other'),
           description:ticket.description, location:ticketLocation(ticket),
-          status:t(statusKeys[ticket.status] || 'statusOpen'), resolutionReview:t(resolutionReviewKey(ticket)), creator:ticket.created_by_name,
+          status:statusLabel(ticket), resolutionReview:t(resolutionReviewKey(ticket)), creator:ticket.created_by_name,
           created:excelDate(ticket.created_at), updated:excelDate(ticket.updated_at),
           resolved:excelDate(ticket.resolved_at), interventions:updates, photoCount
         });
@@ -774,27 +781,31 @@
     await loadTickets();
     if (isAdmin && state.adminView === 'accounts') await loadAccounts();
     if (isAdmin && state.adminView === 'activity') await loadLoginActivity();
+    await loadStatuses();
   }
 
   function showAdminView(view) {
     if (state.activityRefreshTimer) clearInterval(state.activityRefreshTimer);
     state.activityRefreshTimer = null;
     const admin = state.user?.role === 'admin';
-    state.adminView = admin && ['dashboard','accounts','activity'].includes(view) ? view : 'incidents';
+    state.adminView = admin && ['dashboard','accounts','activity','statuses'].includes(view) ? view : 'incidents';
     const dashboard = state.adminView === 'dashboard';
     const accounts = state.adminView === 'accounts';
     const activity = state.adminView === 'activity';
+    const statuses = state.adminView === 'statuses';
     $('adminNavigation').classList.toggle('hidden', !admin);
     $('dashboardPanel').classList.toggle('hidden', !dashboard);
     $('ticketFormPanel').classList.add('hidden');
     $('accountsPanel').classList.toggle('hidden', !admin || !accounts);
     $('activityPanel').classList.toggle('hidden', !admin || !activity);
-    $('ticketListHeader').classList.toggle('hidden', dashboard || accounts || activity);
-    $('ticketList').classList.toggle('hidden', dashboard || accounts || activity);
-    $('newTicket').classList.toggle('hidden', dashboard || accounts || activity);
+    $('statusConfigPanel').classList.toggle('hidden', !admin || !statuses);
+    $('ticketListHeader').classList.toggle('hidden', dashboard || accounts || activity || statuses);
+    $('ticketList').classList.toggle('hidden', dashboard || accounts || activity || statuses);
+    $('newTicket').classList.toggle('hidden', dashboard || accounts || activity || statuses);
     document.querySelectorAll('[data-admin-view]').forEach(button => button.classList.toggle('active', button.dataset.adminView === state.adminView));
     if (dashboard) loadAdminDashboard();
     if (accounts) loadAccounts();
+    if (statuses) loadStatusConfigs();
     if (activity) {
       loadLoginActivity();
       state.activityRefreshTimer = setInterval(() => { if (!document.hidden) loadLoginActivity(); }, 60 * 1000);
@@ -966,7 +977,7 @@
         ...activities.filter(item=>item.action!=='comment_added').map(item=>({at:item.created_at,name:item.actor_name,role:t(roleKeys[item.actor_role]||(item.actor_type==='staff'?'accountStaff':'neighbor')),label:dashboardActionLabel(item),body:dashboardActionDetails(item)}))
       ].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
       const events = history.map(item=>`<li><small>${escape(dashboardDate(item.at))}</small><b>${escape(item.name||'—')} · ${escape(item.role)}</b><span>${escape(item.label)}</span>${item.body?`<p>${escape(item.body)}</p>`:''}</li>`).join('');
-      return `<tr class="${incidentAgeClass(ticket)}"><td><strong><span class="ticket-reference">${escape(ticketReference(ticket))}</span> ${escape(ticket.title)}</strong><small>${escape(t(categoryKeys[ticket.category]||'other'))} · ${escape(ticketLocation(ticket))}</small><small>${escape(ticket.description)}</small><details><summary>${escape(dt('activityDetails'))} (${history.length})</summary><p><b>${escape(dt('openedBy'))}:</b> ${escape(ticket.created_by_name)} · ${escape(dashboardDate(ticket.created_at))}</p><ol class="dashboard-timeline">${events||`<li>${escape(dt('noInterveners'))}</li>`}</ol><button class="button secondary" type="button" data-dashboard-ticket="${escape(ticket.id)}">${escape(dt('openTicket'))}</button></details></td><td>${escape(ticket.created_by_name)}<small>${escape(dashboardDate(ticket.created_at))}</small></td><td>${participants.length?participants.map(escape).join('<br>'):escape(dt('noInterveners'))}</td><td>${escape(review)}</td><td><span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status]||'statusOpen'))}</span></td></tr>`;
+      return `<tr class="${incidentAgeClass(ticket)}"><td><strong><span class="ticket-reference">${escape(ticketReference(ticket))}</span> ${escape(ticket.title)}</strong><small>${escape(t(categoryKeys[ticket.category]||'other'))} · ${escape(ticketLocation(ticket))}</small><small>${escape(ticket.description)}</small><details><summary>${escape(dt('activityDetails'))} (${history.length})</summary><p><b>${escape(dt('openedBy'))}:</b> ${escape(ticket.created_by_name)} · ${escape(dashboardDate(ticket.created_at))}</p><ol class="dashboard-timeline">${events||`<li>${escape(dt('noInterveners'))}</li>`}</ol><button class="button secondary" type="button" data-dashboard-ticket="${escape(ticket.id)}">${escape(dt('openTicket'))}</button></details></td><td>${escape(ticket.created_by_name)}<small>${escape(dashboardDate(ticket.created_at))}</small></td><td>${participants.length?participants.map(escape).join('<br>'):escape(dt('noInterveners'))}</td><td>${escape(review)}</td><td>${statusBadge(ticket)}</td></tr>`;
     }).join('') : `<tr><td colspan="5" class="muted">${escape(dt('noDashboardTickets'))}</td></tr>`;
     $('dashboardRows').querySelectorAll('[data-dashboard-ticket]').forEach(button=>button.addEventListener('click',()=>openTicket(button.dataset.dashboardTicket)));
   }
@@ -994,6 +1005,77 @@
   $('activityExport').addEventListener('click',exportLoginActivity);
   ['dashboardFrom','dashboardTo','dashboardBuilding','dashboardCategory','dashboardStatus'].forEach(id=>$(id).addEventListener('change',renderDashboard));
 
+
+  function renderStatusFilter() {
+    const select = $('statusFilter'), selected = select.value;
+    select.innerHTML = `<option value="">${escape(t('allStatuses'))}</option>` + state.statuses.filter(item=>item.enabled).map(item=>`<option value="${escape(item.id)}">${escape(item[`label_${state.lang}`]||item.label_fr)}</option>`).join('');
+    if ([...select.options].some(option=>option.value===selected)) select.value = selected;
+  }
+  function statusLabel(ticket) {
+    const status = state.statuses.find(item => item.id === ticket.status_config_id);
+    if (status) return status[`label_${state.lang}`] || status.label_fr;
+    return ticket[`status_label_${state.lang}`] || t(statusKeys[ticket.status] || 'statusOpen');
+  }
+  function statusOptions(ticket, isAdmin) {
+    const options = state.statuses.filter(item => item.enabled && (item.allowed_roles.includes(state.user.role) || isAdmin) && (ticket.status!=='resolved' || isAdmin || item.workflow_state==='resolved'));
+    const current = state.statuses.find(item => item.id === ticket.status_config_id);
+    if (!options.length) return `<option value="${escape(ticket.status_config_id || ticket.status)}">${escape(statusLabel(ticket))}</option>`;
+    if (current && !options.some(item => item.id === current.id)) options.unshift(current);
+    if (ticket.status_config_id && !options.some(item => item.id === ticket.status_config_id)) options.unshift({id:ticket.status_config_id,label_fr:statusLabel(ticket),label_en:statusLabel(ticket),label_ar:statusLabel(ticket),enabled:false});
+    return options.map(item => `<option value="${escape(item.id)}" ${ticket.status_config_id===item.id?'selected':''} ${item.enabled?'':'disabled'}>${escape(item[`label_${state.lang}`]||item.label_fr)}</option>`).join('');
+  }
+  function statusBadge(ticket) {
+    const color = /^#[0-9a-f]{6}$/i.test(ticket.status_color || '') ? ticket.status_color : '';
+    return `<span class="badge status-${escape(ticket.status)}"${color ? ` style="border:1px solid ${color};color:${color};background:${color}18"` : ''}>${escape(statusLabel(ticket))}</span>`;
+  }
+  async function loadStatuses() {
+    if (!state.user) return;
+    try { state.statuses = (await api('/api/status-config')).statuses || []; renderStatusFilter(); renderTickets(); }
+    catch (error) { console.error('Could not load statuses', error); }
+  }
+  async function loadStatusConfigs() {
+    if (state.user?.role !== 'admin') return;
+    const list = $('statusConfigList'); list.innerHTML = '<p class="muted">…</p>';
+    try {
+      state.statuses = (await api('/api/status-config')).statuses || [];
+      renderStatusFilter();
+      list.innerHTML = state.statuses.map(item => `<article class="status-config-row"><span class="status-config-chip" style="--status-color:${escape(item.color)}">${escape(item.label_fr)} / ${escape(item.label_en)} / ${escape(item.label_ar)}</span><small>${escape(t(statusKeys[item.workflow_state]||'statusOpen'))} · ${escape(item.allowed_roles.join(', '))} · ${item.enabled ? escape(t('active')) : escape(t('disabled'))} · #${item.position}</small><div class="account-actions"><button type="button" data-status-edit="${escape(item.id)}">${escape(t('statusEdit'))}</button><button type="button" data-status-toggle="${escape(item.id)}">${escape(item.enabled ? t('disable') : t('enable'))}</button></div></article>`).join('') || `<p class="empty">${escape(t('emptyTickets'))}</p>`;
+      list.querySelectorAll('[data-status-edit]').forEach(button => button.addEventListener('click', () => editStatusConfig(button.dataset.statusEdit)));
+      list.querySelectorAll('[data-status-toggle]').forEach(button => button.addEventListener('click', async () => {
+        const item = state.statuses.find(status => status.id === button.dataset.statusToggle); if (!item) return;
+        try { await api(`/api/admin/status-config/${encodeURIComponent(item.id)}`, {method:'PATCH',body:JSON.stringify({...item,enabled:!item.enabled})}); await loadStatusConfigs(); await loadStatuses(); }
+        catch (error) { alert(error.message); }
+      }));
+      renderTickets();
+    } catch (error) { list.innerHTML = `<p class="error">${escape(error.message)}</p>`; }
+  }
+  function editStatusConfig(id) {
+    const item = id ? state.statuses.find(status => status.id === id) : null;
+    const form = $('statusConfigForm'); form.reset(); form.classList.remove('hidden'); $('statusConfigError').textContent = '';
+    form.dataset.editId = item?.id || '';
+    form.elements.namedItem('id').value = item?.id || '';
+    form.elements.namedItem('id').readOnly = Boolean(item);
+    form.elements.workflow_state.value = item?.workflow_state || 'open';
+    form.elements.label_fr.value = item?.label_fr || '';
+    form.elements.label_en.value = item?.label_en || '';
+    form.elements.label_ar.value = item?.label_ar || '';
+    form.elements.color.value = item?.color || '#087f88';
+    form.elements.position.value = item?.position ?? (state.statuses.length + 1) * 10;
+    form.elements.enabled.checked = item?.enabled ?? true;
+    form.querySelectorAll('[name="allowed_roles"]').forEach(input => input.checked = item ? item.allowed_roles.includes(input.value) : true);
+    form.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  $('newStatusConfig').addEventListener('click', () => editStatusConfig(null));
+  $('cancelStatusConfig').addEventListener('click', () => $('statusConfigForm').classList.add('hidden'));
+  $('statusConfigForm').addEventListener('submit', async event => {
+    event.preventDefault(); const form = event.currentTarget, button = form.querySelector('[type="submit"]');
+    const data = Object.fromEntries(new FormData(form)); data.allowed_roles = [...form.querySelectorAll('[name="allowed_roles"]:checked')].map(input => input.value); data.enabled = form.elements.enabled.checked; data.position = Number(data.position);
+    button.disabled = true; $('statusConfigError').textContent = '';
+    try { const id = form.dataset.editId; await api(id ? `/api/admin/status-config/${encodeURIComponent(id)}` : '/api/admin/status-config', {method:id?'PATCH':'POST',body:JSON.stringify(data)}); form.classList.add('hidden'); await loadStatusConfigs(); await loadStatuses(); }
+    catch (error) { $('statusConfigError').textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+
   async function loadTickets() {
     try {
       const data = await api('/api/tickets');
@@ -1004,12 +1086,12 @@
   }
   function renderTickets() {
     const filter = $('statusFilter').value;
-    const list = state.tickets.filter(ticket => !filter || ticket.status === filter);
+    const list = state.tickets.filter(ticket => !filter || ticket.status_config_id === filter || (!ticket.status_config_id && ticket.status === filter));
     $('ticketList').innerHTML = list.length ? list.map(ticket => `
       <article class="ticket-card ${incidentAgeClass(ticket)}" tabindex="0" role="button" data-ticket="${escape(ticket.id)}" aria-label="${escape(ticket.title)}">
         <div class="ticket-card-head"><div><h3><span class="ticket-reference">${escape(ticketReference(ticket))}</span> ${escape(ticket.title)}</h3>
           <div class="meta"><span>${escape(t(categoryKeys[ticket.category] || 'other'))}</span><span>·</span><span>${escape(ticketLocation(ticket))}</span><span>·</span><span>${new Date(ticket.created_at).toLocaleDateString(locale[state.lang])}</span></div>
-        </div><span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status] || 'statusOpen'))}</span></div>
+        </div>${statusBadge(ticket)}</div>
         <p>${escape(ticket.description)}</p>
         <div class="meta"><span>${escape(t('commentsCount', {count:Number(ticket.comment_count)||0}))}</span><span>·</span><span>${escape(t('reportedBy', {name:ticket.created_by_name}))}</span></div>
       </article>`).join('') : `<div class="empty">${escape(t('emptyTickets'))}</div>`;
@@ -1102,6 +1184,7 @@
       const isStaff = ['technician','admin','quality','community'].includes(state.user.role);
       const canComment = isStaff || (state.user.role==='neighbor' && ticket.created_by_type==='neighbor' && ticket.created_by_id===state.user.id);
       const canReviewResolution = ['quality','community'].includes(state.user.role);
+      const canSetStatus = state.statuses.some(item=>item.enabled&&item.allowed_roles.includes(state.user.role));
       const isAdmin = state.user.role === 'admin';
       revokePrivatePhotoUrls();
       const photoMarkup = items => items.map(photo => `<img data-photo-url="${escape(photo.url)}" alt="${escape(t('photos'))}" aria-label="${escape(t('enlargePhoto'))}" role="button" tabindex="0" aria-haspopup="dialog" loading="lazy">`).join('');
@@ -1109,13 +1192,13 @@
         <p class="eyebrow">${escape(t(categoryKeys[ticket.category] || 'other'))} · ${escape(ticketLocation(ticket))}</p>
         <h2><span class="ticket-reference">${escape(ticketReference(ticket))}</span> ${escape(ticket.title)}</h2>
         ${isAdmin ? `<div class="admin-ticket-actions"><button id="editTicketToggle" class="button secondary" type="button">${escape(t('editTicket'))}</button><button id="deleteTicket" class="button danger-button" type="button">${escape(t('deleteTicket'))}</button></div><form id="editTicketForm" class="form-grid ticket-edit-form hidden"><label>${escape(t('subject'))}<input name="title" maxlength="120" required value="${escape(ticket.title)}"></label><label>${escape(t('category'))}<select name="category" required>${Object.entries(categoryKeys).filter(([category])=>category!=='Ascenseur'||ticket.category===category).map(([category,key])=>`<option value="${escape(category)}" ${ticket.category===category?'selected':''}>${escape(t(key))}</option>`).join('')}</select></label><label>${escape(t('building'))}<input name="building" maxlength="40" required value="${escape(ticket.building)}"></label><label>${escape(t('apartment'))}<input name="apartment" maxlength="40" required value="${escape(ticket.apartment)}"></label><label class="full">${escape(t('description'))}<textarea name="description" maxlength="3000" rows="5" required>${escape(ticket.description)}</textarea></label><div class="actions full"><button class="button primary" type="submit">${escape(t('saveTicket'))}</button><button id="cancelTicketEdit" class="button secondary" type="button">${escape(t('close'))}</button></div></form>` : ''}
-        <p class="meta">${escape(t('statusLabel'))} : <span class="badge status-${escape(ticket.status)}">${escape(t(statusKeys[ticket.status] || 'statusOpen'))}</span> · ${escape(t('createdBy'))} ${escape(ticket.created_by_name)} · ${new Date(ticket.created_at).toLocaleString(locale[state.lang])}</p>
+        <p class="meta">${escape(t('statusLabel'))} : ${statusBadge(ticket)} · ${escape(t('createdBy'))} ${escape(ticket.created_by_name)} · ${new Date(ticket.created_at).toLocaleString(locale[state.lang])}</p>
         <p class="detail-description">${escape(ticket.description)}</p>
         <div class="photo-grid">${photoMarkup(photos)}</div>
         <h3>${escape(t('exchanges'))}</h3>
         <div>${comments.map(comment => `<article class="comment"><strong>${escape(comment.author_name)} · ${escape(t(roleKeys[comment.author_role] || 'neighbor'))}</strong><small> — ${new Date(comment.created_at).toLocaleString(locale[state.lang])}</small><p>${escape(comment.body)}</p><div class="photo-grid">${photoMarkup(comment.photos || [])}</div>${isAdmin?`<div class="admin-ticket-actions comment-admin-actions"><button class="button secondary" type="button" data-edit-comment="${escape(comment.id)}">${escape(t('editComment'))}</button><button class="button danger-button" type="button" data-delete-comment="${escape(comment.id)}">${escape(t('deleteComment'))}</button></div>`:''}</article>`).join('') || `<p class="muted">${escape(t('noComments'))}</p>`}</div>
         <p class="resolution-review"><strong>${escape(t('resolutionReview'))}:</strong> ${escape(t(resolutionReviewKey(ticket)))}</p>
-        ${canComment ? `<form id="commentForm" class="actions"><textarea id="commentBody" maxlength="2000" placeholder="${escape(t('commentPlaceholder'))}"></textarea><div class="photo-picker comment-photo-picker"><button class="button secondary" type="button" data-photo-open="commentCamera">${escape(t('takePhoto'))}</button><button class="button secondary" type="button" data-photo-open="commentGallery">${escape(t('choosePhoto'))}</button><input id="commentCamera" class="photo-source" data-photo-key="comment" type="file" accept="image/*" capture="environment"><input id="commentGallery" class="photo-source" data-photo-key="comment" type="file" accept="image/*" multiple><small id="commentPhotoCount" class="photo-count"></small></div>${isStaff?(ticket.status!=='resolved'||isAdmin ? `<label class="status-action"><span>${escape(t('statusLabel'))}</span><select id="ticketStatus"><option value="open" ${ticket.status==='open'?'selected':''}>${escape(t('statusOpen'))}</option><option value="in_progress" ${ticket.status==='in_progress'?'selected':''}>${escape(t('statusProgress'))}</option><option value="resolved" ${ticket.status==='resolved'?'selected':''}>${escape(t('statusResolved'))}</option></select></label>` : `<span class="badge status-resolved">${escape(t('statusResolved'))}</span>`) : ''}<button class="button primary">${escape(t('saveUpdate'))}</button></form>` : ''}
+        ${canComment ? `<form id="commentForm" class="actions"><textarea id="commentBody" maxlength="2000" placeholder="${escape(t('commentPlaceholder'))}"></textarea><div class="photo-picker comment-photo-picker"><button class="button secondary" type="button" data-photo-open="commentCamera">${escape(t('takePhoto'))}</button><button class="button secondary" type="button" data-photo-open="commentGallery">${escape(t('choosePhoto'))}</button><input id="commentCamera" class="photo-source" data-photo-key="comment" type="file" accept="image/*" capture="environment"><input id="commentGallery" class="photo-source" data-photo-key="comment" type="file" accept="image/*" multiple><small id="commentPhotoCount" class="photo-count"></small></div>${canSetStatus ? `<label class="status-action"><span>${escape(t('statusLabel'))}</span><select id="ticketStatus">${statusOptions(ticket,isAdmin)}</select></label>` : ''}<button class="button primary">${escape(t('saveUpdate'))}</button></form>` : ''}
         ${canReviewResolution && ticket.status==='resolved' ? `<section class="quality-review"><h3>${escape(t('resolutionReview'))}</h3><p>${escape(t(resolutionReviewKey(ticket)))}</p><form id="qualityReviewForm" class="actions"><textarea id="qualityReviewComment" maxlength="2000" placeholder="${escape(t('reviewCommentPlaceholder'))}"></textarea><button class="button primary" type="submit" name="decision" value="confirmed">${escape(t('confirmResolution'))}</button></form></section>` : ''}`;
       if (!$('detailDialog').open) $('detailDialog').showModal();
       loadPrivatePhotos();
@@ -1168,7 +1251,7 @@
           try {
             const files = await compressFiles(state.photoFiles.comment);
             const update = {body:$('commentBody').value, photos:files};
-            if ($('ticketStatus')) update.status = $('ticketStatus').value;
+            if ($('ticketStatus') && $('ticketStatus').value !== ticket.status_config_id) update.status_config_id = $('ticketStatus').value;
             await api(`/api/tickets/${encodeURIComponent(id)}/comments`, {method:'POST', body:JSON.stringify(update)});
             state.photoFiles.comment = [];
             await loadTickets();

@@ -59,7 +59,7 @@ flowchart TD
 
 | Rôle | Connexion | Portée des incidents | Actions principales | Limites |
 |---|---|---|---|---|
-| Voisin | Immeuble + appartement + code d’accès | Tous les tickets de son immeuble, tous appartements, et les communs `0/0` | Créer un ticket pour son appartement ou les parties communes ; voir le suivi ; commenter son propre ticket | Ne change pas le statut ; ne peut pas rouvrir un ticket résolu ; ne commente pas les tickets d’un autre voisin. |
+| Voisin | Immeuble + appartement + code d’accès | Tous les tickets de son immeuble, tous appartements, et les communs `0/0` | Créer un ticket pour son appartement ou les parties communes ; voir le suivi ; commenter son propre ticket. L’admin peut lui autoriser certains statuts depuis la configuration. | Ne peut jamais rouvrir un ticket résolu ; ne commente pas les tickets d’un autre voisin. |
 | Technicien | Identifiant + mot de passe | Tous les tickets | Créer un ticket avec immeuble/appartement ; commentaire, photos d’intervention, statut | Ne gère pas les comptes ; ne rouvre pas un ticket clôturé/résolu par lui-même. |
 | Service qualité | Immeuble + appartement + code, compte résident avec service `quality` | Tous les tickets | Intervenir/commenter/changer statut ; confirmer une résolution ou signaler que le problème persiste | Ne gère pas les comptes ; la réouverture d’un ticket clôturé reste admin-only. |
 | Community | Immeuble + appartement + code, compte résident avec service `community` | Tous les tickets | Même capacité d’intervention et d’examen de résolution que Qualité | Même limite de réouverture et de gestion des comptes. |
@@ -121,6 +121,7 @@ L’admin crée/met à jour des comptes voisins (immeuble, appartement, nom affi
 ### 4.5 Dashboard et exports
 
 - Dashboard incidents réservé à l’admin : KPI, tendances, catégories, statuts, immeubles, filtres temporels et historique détaillé (création, commentaires, statuts, résolution et intervenants).
+- Configuration des statuts réservée à l’admin : ajout, libellés français/anglais/arabe, couleur, ordre, étape du workflow, activation et rôles autorisés. Les étapes internes restent `open`, `in_progress` et `resolved` pour préserver les règles de clôture et les statistiques. L’admin conserve seul le droit de rouvrir un ticket résolu.
 - Export incidents `.xlsx` formaté, feuilles d’incidents/interventions et vignettes photo.
 - Export comptes sans mot de passe.
 - Activité de connexion admin : compte, rôle, ville/pays estimés par Cloudflare, dates de connexion/activité ; pas d’adresse IP stockée. Les lignes de connexion sont purgées après 30 jours par le cron Worker.
