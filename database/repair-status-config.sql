@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS repair_status_config (
   label_en TEXT NOT NULL,
   label_ar TEXT NOT NULL,
   workflow_state TEXT NOT NULL CHECK (workflow_state IN ('open','in_progress','resolved')),
-  color TEXT NOT NULL DEFAULT '#087f88' CHECK (color GLOB '#[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]'),
+  color TEXT NOT NULL DEFAULT '#087f88',
   allowed_roles_json TEXT NOT NULL DEFAULT '["technician","quality","community","admin"]',
   enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),
   position INTEGER NOT NULL DEFAULT 0,
