@@ -124,7 +124,7 @@ L’admin crée/met à jour des comptes voisins (immeuble, appartement, nom affi
 - Configuration des statuts réservée à l’admin : ajout, libellés français/anglais/arabe, couleur, ordre, étape du workflow, activation et rôles autorisés. Les étapes internes restent `open`, `in_progress` et `resolved` pour préserver les règles de clôture et les statistiques. L’admin conserve seul le droit de rouvrir un ticket résolu.
 - Export incidents `.xlsx` formaté, feuilles d’incidents/interventions et vignettes photo.
 - Export comptes sans mot de passe.
-- Activité de connexion admin : compte, rôle, ville/pays estimés par Cloudflare, dates de connexion/activité ; pas d’adresse IP stockée. Les lignes de connexion sont purgées après 30 jours par le cron Worker.
+- Activité de connexion admin : vue regroupée par compte avec la connexion la plus récente et un détail dépliable des sessions, rôle, ville/pays estimés par Cloudflare et dates de connexion/activité ; pas d’adresse IP stockée. Les lignes de connexion sont purgées après 30 jours par le cron Worker.
 
 ### 4.6 Installation et notifications
 

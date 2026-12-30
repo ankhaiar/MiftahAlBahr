@@ -42,6 +42,9 @@
   };
 
 
+  Object.assign(messages.fr,{connectionDetails:'Détails',moreDetails:'Plus de détails'});
+  Object.assign(messages.en,{connectionDetails:'Details',moreDetails:'More details'});
+  Object.assign(messages.ar,{connectionDetails:'التفاصيل',moreDetails:'مزيد من التفاصيل'});
   Object.assign(messages.fr,{viewList:'Liste',viewCards:'Cartes'});
   Object.assign(messages.en,{viewList:'List',viewCards:'Cards'});
   Object.assign(messages.ar,{viewList:'قائمة',viewCards:'بطاقات'});
@@ -829,17 +832,30 @@
   async function loadLoginActivity() {
     if (state.user?.role !== 'admin') return;
     $('activityError').textContent = '';
-    $('activityRows').innerHTML = `<tr><td colspan="6">…</td></tr>`;
+    $('activityRows').innerHTML = `<tr><td colspan="7">…</td></tr>`;
     try {
       const data = await api('/api/admin/activity');
       const rows = data.activity || [];
-      $('activityRows').innerHTML = rows.length ? rows.map(item => {
-        const account = `${item.user_name || '—'}${item.building || item.apartment ? ` · ${item.building || ''}/${item.apartment || ''}` : ''}`;
+      const grouped = new Map();
+      for (const item of rows) {
+        const key = `${item.user_type || 'unknown'}:${item.user_id || `${item.user_role}:${item.building}:${item.apartment}:${item.user_name}`}`;
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(item);
+      }
+      const format = seconds => seconds ? new Date(seconds * 1000).toLocaleString(locale[state.lang]) : '—';
+      const locationFor = item => {
         const countryName = item.country ? new Intl.DisplayNames([locale[state.lang]], {type:'region'}).of(item.country) : '';
-        const location = [item.city, countryName || item.country].filter(Boolean).join(', ') || t('unknownLocation');
-        const format = seconds => seconds ? new Date(seconds * 1000).toLocaleString(locale[state.lang]) : '—';
-        return `<tr><td>${escape(account)}</td><td>${escape(t(roleKeys[item.user_role] || 'role'))}</td><td>${escape(location)}</td><td>${escape(format(item.login_at))}</td><td>${escape(format(item.last_seen_at))}</td><td><span class="badge status-${item.active ? 'resolved' : 'open'}">${escape(t(item.active ? 'active' : 'inactive'))}</span></td></tr>`;
-      }).join('') : `<tr><td colspan="6" class="muted">${escape(t('activityEmpty'))}</td></tr>`;
+        return [item.city, countryName || item.country].filter(Boolean).join(', ') || t('unknownLocation');
+      };
+      const accounts = [...grouped.values()].map(history => {
+        history.sort((a,b) => Number(b.login_at)-Number(a.login_at));
+        return {latest:history[0],history,active:history.some(item=>Boolean(item.active)),lastSeen:Math.max(...history.map(item=>Number(item.last_seen_at)||0))};
+      });
+      $('activityRows').innerHTML = accounts.length ? accounts.map(({latest:item,history,active,lastSeen}) => {
+        const account = `${item.user_name || '—'}${item.building || item.apartment ? ` · ${item.building || ''}/${item.apartment || ''}` : ''}`;
+        const historyMarkup = history.map(session => `<li><strong>${escape(format(session.login_at))}</strong><span>${escape(locationFor(session))}</span><span>${escape(t(session.active ? 'active' : 'inactive'))}</span><small>${escape(t('lastActivity'))}: ${escape(format(session.last_seen_at))}</small></li>`).join('');
+        return `<tr><td>${escape(account)}</td><td>${escape(t(roleKeys[item.user_role] || 'role'))}</td><td>${escape(locationFor(item))}</td><td>${escape(format(item.login_at))}</td><td>${escape(format(lastSeen))}</td><td><span class="badge status-${active ? 'resolved' : 'open'}">${escape(t(active ? 'active' : 'inactive'))}</span></td><td><details class="activity-history"><summary>${escape(t('moreDetails'))} (${history.length})</summary><ol class="activity-history-list">${historyMarkup}</ol></details></td></tr>`;
+      }).join('') : `<tr><td colspan="7" class="muted">${escape(t('activityEmpty'))}</td></tr>`;
     } catch (error) {
       $('activityRows').innerHTML = '';
       $('activityError').textContent = error.message;
