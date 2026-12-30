@@ -22,3 +22,4 @@
 .ticket-list:not(.ticket-list-compact){grid-template-columns:repeat(auto-fit,minmax(210px,1fr));align-items:stretch}.ticket-list:not(.ticket-list-compact) .ticket-card{height:100%;display:flex;flex-direction:column;justify-content:flex-start}.ticket-list:not(.ticket-list-compact) .ticket-card>p{flex:1}@media(max-width:480px){.ticket-list:not(.ticket-list-compact){grid-template-columns:1fr}}
 .ticket-list:not(.ticket-list-compact) .ticket-card>p{flex:0 1 auto;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-overflow:ellipsis}
 .ticket-list:not(.ticket-list-compact){grid-template-columns:1fr}
+.ticket-refresh{white-space:nowrap}.ticket-refresh:disabled{opacity:.65;cursor:wait}

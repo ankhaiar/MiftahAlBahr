@@ -437,6 +437,13 @@
   bindPhotoPicker($('ticketFormPanel'));
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => $(button.dataset.close).classList.add('hidden')));
   $('statusFilter').addEventListener('change', renderTickets);
+  $('ticketRefresh').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try { await loadTickets(); }
+    finally { button.disabled = false; }
+  });
+
   document.querySelectorAll('[data-ticket-view]').forEach(button => button.addEventListener('click', () => setTicketView(button.dataset.ticketView)));
   setTicketView(state.ticketView, false);
   $('exportExcel').addEventListener('click', async () => {

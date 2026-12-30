@@ -180,6 +180,7 @@
       <div class="list-head" id="ticketListHeader"><h2 data-i18n="recentReports">Signalements récents</h2>
         <button id="exportExcel" class="button secondary hidden" type="button" data-i18n="exportExcel">Exporter vers Excel</button>
         <div class="incident-list-controls">
+          <button id="ticketRefresh" class="button secondary ticket-refresh" type="button" data-i18n="refreshDashboard">Actualiser</button>
           <div class="incident-view-toggle" role="group" aria-label="Mode d’affichage">
             <button id="ticketViewList" class="button view-toggle-button" type="button" data-ticket-view="list" data-i18n="viewList" aria-pressed="false">Liste</button>
             <button id="ticketViewCards" class="button view-toggle-button active" type="button" data-ticket-view="cards" data-i18n="viewCards" aria-pressed="true">Cartes</button>
@@ -199,7 +200,7 @@
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
   <dialog id="photoLightbox" class="photo-lightbox" data-i18n-aria="photoLightbox" aria-label="Photo agrandie"><button id="photoLightboxClose" class="photo-lightbox-close" type="button" data-i18n-aria="close" aria-label="Fermer">×</button><img id="photoLightboxImage" alt="Photo agrandie"></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0-miftah1" defer></script>
-  <script src="repairs.js?v=20261230-ticket-views1" defer></script>
+  <script src="repairs.js?v=20261230-ticket-refresh1" defer></script>
   <script src="pwa-install.js?v=20261226-pwa1" defer></script>
 </body>
 </html>
