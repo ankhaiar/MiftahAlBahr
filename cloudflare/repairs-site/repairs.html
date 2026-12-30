@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/miftah-app-icon-192.png">
   <link rel="apple-touch-icon" href="assets/miftah-app-icon-192.png">
   <title>Signalements | Miftah Al Bahr</title>
-  <link rel="stylesheet" href="repairs.css?v=20261227-status-config1">
+  <link rel="stylesheet" href="repairs.css?v=20261230-ticket-views1">
 </head>
 <body>
   <header class="topbar">
@@ -179,12 +179,18 @@
 
       <div class="list-head" id="ticketListHeader"><h2 data-i18n="recentReports">Signalements récents</h2>
         <button id="exportExcel" class="button secondary hidden" type="button" data-i18n="exportExcel">Exporter vers Excel</button>
-        <select id="statusFilter" aria-label="Filtrer par statut">
+        <div class="incident-list-controls">
+          <div class="incident-view-toggle" role="group" aria-label="Mode d’affichage">
+            <button id="ticketViewList" class="button view-toggle-button" type="button" data-ticket-view="list" data-i18n="viewList" aria-pressed="false">Liste</button>
+            <button id="ticketViewCards" class="button view-toggle-button active" type="button" data-ticket-view="cards" data-i18n="viewCards" aria-pressed="true">Cartes</button>
+          </div>
+          <select id="statusFilter" aria-label="Filtrer par statut">
           <option value="" data-i18n="allStatuses">Tous les statuts</option>
           <option value="open" data-i18n="statusOpen">À traiter</option>
           <option value="in_progress" data-i18n="statusProgress">En cours</option>
           <option value="resolved" data-i18n="statusResolved">Résolu</option>
-        </select>
+          </select>
+        </div>
       </div>
       <div id="ticketList" class="ticket-list"></div>
     </section>
@@ -193,7 +199,7 @@
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
   <dialog id="photoLightbox" class="photo-lightbox" data-i18n-aria="photoLightbox" aria-label="Photo agrandie"><button id="photoLightboxClose" class="photo-lightbox-close" type="button" data-i18n-aria="close" aria-label="Fermer">×</button><img id="photoLightboxImage" alt="Photo agrandie"></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0-miftah1" defer></script>
-  <script src="repairs.js?v=20261227-status-config1" defer></script>
+  <script src="repairs.js?v=20261230-ticket-views1" defer></script>
   <script src="pwa-install.js?v=20261226-pwa1" defer></script>
 </body>
 </html>

@@ -3,6 +3,7 @@
 
   const API = localStorage.getItem('miftah-repairs-api') || 'https://miftah-repairs-api.anissekhaiar.workers.dev';
   const LANG_KEY = 'miftah-repairs-language';
+  const TICKET_VIEW_KEY = 'miftah-repairs-ticket-view';
   const $ = id => document.getElementById(id);
   const state = {
     mode: 'neighbor',
@@ -15,6 +16,7 @@
     statuses: [],
     dashboardData: null,
     adminView: 'incidents',
+    ticketView: localStorage.getItem(TICKET_VIEW_KEY) === 'list' ? 'list' : 'cards',
     heartbeatTimer: null,
     activityRefreshTimer: null,
     photoFiles: {ticket:[], comment:[]},
@@ -40,6 +42,9 @@
   };
 
 
+  Object.assign(messages.fr,{viewList:'Liste',viewCards:'Cartes'});
+  Object.assign(messages.en,{viewList:'List',viewCards:'Cards'});
+  Object.assign(messages.ar,{viewList:'قائمة',viewCards:'بطاقات'});
   Object.assign(messages.fr,{statusConfigTab:'Statuts',statusConfigTitle:'Configuration des statuts',addStatus:'Ajouter un statut',statusConfigHint:'Chaque statut est rattaché à une étape du workflow. Seul l’admin peut rouvrir un incident clôturé.',statusCode:'Identifiant',workflowStage:'Étape du workflow',statusFrench:'Libellé français',statusEnglish:'Libellé anglais',statusArabic:'Libellé arabe',statusColor:'Couleur',displayOrder:'Ordre d’affichage',allowedRoles:'Rôles autorisés à appliquer ce statut',statusEnabled:'Statut actif',statusSaved:'Configuration enregistrée.',statusEdit:'Modifier',statusNew:'Nouveau statut'});
   Object.assign(messages.en,{statusConfigTab:'Statuses',statusConfigTitle:'Status configuration',addStatus:'Add status',statusConfigHint:'Each display status belongs to a workflow stage. Only admins can reopen a closed incident.',statusCode:'Identifier',workflowStage:'Workflow stage',statusFrench:'French label',statusEnglish:'English label',statusArabic:'Arabic label',statusColor:'Color',displayOrder:'Display order',allowedRoles:'Roles allowed to apply this status',statusEnabled:'Status enabled',statusSaved:'Configuration saved.',statusEdit:'Edit',statusNew:'New status'});
   Object.assign(messages.ar,{statusConfigTab:'الحالات',statusConfigTitle:'إعداد الحالات',addStatus:'إضافة حالة',statusConfigHint:'ترتبط كل حالة بمرحلة من سير العمل. المدير فقط يمكنه إعادة فتح التبليغ المغلق.',statusCode:'المعرّف',workflowStage:'مرحلة سير العمل',statusFrench:'التسمية بالفرنسية',statusEnglish:'التسمية بالإنجليزية',statusArabic:'التسمية بالعربية',statusColor:'اللون',displayOrder:'ترتيب العرض',allowedRoles:'الأدوار المسموح لها بتطبيق هذه الحالة',statusEnabled:'الحالة مفعلة',statusSaved:'تم حفظ الإعدادات.',statusEdit:'تعديل',statusNew:'حالة جديدة'});
@@ -432,6 +437,8 @@
   bindPhotoPicker($('ticketFormPanel'));
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => $(button.dataset.close).classList.add('hidden')));
   $('statusFilter').addEventListener('change', renderTickets);
+  document.querySelectorAll('[data-ticket-view]').forEach(button => button.addEventListener('click', () => setTicketView(button.dataset.ticketView)));
+  setTicketView(state.ticketView, false);
   $('exportExcel').addEventListener('click', async () => {
     const button = $('exportExcel');
     try {
@@ -1084,10 +1091,25 @@
       if (state.user?.role === 'admin' && state.adminView === 'dashboard') loadAdminDashboard();
     } catch (error) { $('ticketList').innerHTML = `<div class="notice">${escape(error.message)}</div>`; }
   }
+  function setTicketView(view, persist = true) {
+    state.ticketView = view === 'list' ? 'list' : 'cards';
+    if (persist) localStorage.setItem(TICKET_VIEW_KEY, state.ticketView);
+    document.querySelectorAll('[data-ticket-view]').forEach(button => {
+      const active = button.dataset.ticketView === state.ticketView;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    renderTickets();
+  }
   function renderTickets() {
     const filter = $('statusFilter').value;
     const list = state.tickets.filter(ticket => !filter || ticket.status_config_id === filter || (!ticket.status_config_id && ticket.status === filter));
-    $('ticketList').innerHTML = list.length ? list.map(ticket => `
+    $('ticketList').classList.toggle('ticket-list-compact', state.ticketView === 'list');
+    $('ticketList').innerHTML = list.length ? list.map(ticket => state.ticketView === 'list' ? `
+      <article class="ticket-row ${incidentAgeClass(ticket)}" tabindex="0" role="button" data-ticket="${escape(ticket.id)}" aria-label="${escape(ticket.title)}">
+        <div class="ticket-row-main"><h3><span class="ticket-reference">${escape(ticketReference(ticket))}</span> ${escape(ticket.title)}</h3><div class="meta"><span>${escape(t(categoryKeys[ticket.category] || 'other'))}</span><span>·</span><span>${escape(ticketLocation(ticket))}</span><span>·</span><span>${new Date(ticket.created_at).toLocaleDateString(locale[state.lang])}</span></div></div>
+        <div class="ticket-row-summary"><span class="meta">${escape(t('commentsCount', {count:Number(ticket.comment_count)||0}))} · ${escape(t('reportedBy', {name:ticket.created_by_name}))}</span>${statusBadge(ticket)}</div>
+      </article>` : `
       <article class="ticket-card ${incidentAgeClass(ticket)}" tabindex="0" role="button" data-ticket="${escape(ticket.id)}" aria-label="${escape(ticket.title)}">
         <div class="ticket-card-head"><div><h3><span class="ticket-reference">${escape(ticketReference(ticket))}</span> ${escape(ticket.title)}</h3>
           <div class="meta"><span>${escape(t(categoryKeys[ticket.category] || 'other'))}</span><span>·</span><span>${escape(ticketLocation(ticket))}</span><span>·</span><span>${new Date(ticket.created_at).toLocaleDateString(locale[state.lang])}</span></div>
