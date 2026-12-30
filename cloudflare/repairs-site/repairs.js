@@ -17,6 +17,7 @@
     dashboardData: null,
     adminView: 'incidents',
     ticketView: localStorage.getItem(TICKET_VIEW_KEY) === 'list' ? 'list' : 'cards',
+    ticketPage: 1, accountPage: 1, activityPage: 1, dashboardPage: 1,
     heartbeatTimer: null,
     activityRefreshTimer: null,
     photoFiles: {ticket:[], comment:[]},
@@ -42,6 +43,9 @@
   };
 
 
+  Object.assign(messages.fr,{previousPage:'Précédent',nextPage:'Suivant',pageOf:'Page {{page}} sur {{total}}'});
+  Object.assign(messages.en,{previousPage:'Previous',nextPage:'Next',pageOf:'Page {{page}} of {{total}}'});
+  Object.assign(messages.ar,{previousPage:'السابق',nextPage:'التالي',pageOf:'الصفحة {{page}} من {{total}}'});
   Object.assign(messages.fr,{connectionDetails:'Détails',moreDetails:'Plus de détails'});
   Object.assign(messages.en,{connectionDetails:'Details',moreDetails:'More details'});
   Object.assign(messages.ar,{connectionDetails:'التفاصيل',moreDetails:'مزيد من التفاصيل'});
@@ -439,7 +443,7 @@
   });
   bindPhotoPicker($('ticketFormPanel'));
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => $(button.dataset.close).classList.add('hidden')));
-  $('statusFilter').addEventListener('change', renderTickets);
+  $('statusFilter').addEventListener('change', () => loadTickets(1));
   $('ticketRefresh').addEventListener('click', async event => {
     const button = event.currentTarget;
     button.disabled = true;
@@ -539,7 +543,8 @@
     try {
       button.disabled = true;
       button.textContent = t('exportProgress');
-      const {accounts} = await api('/api/admin/accounts');
+      const accounts=[];
+      for(let offset=0;;offset+=25){const page=await api(`/api/admin/accounts?offset=${offset}`);accounts.push(...(page.accounts||[]));if(!page.has_more)break;}
       if (!window.ExcelJS) throw new Error(t('exportError'));
       const workbook = new ExcelJS.Workbook();
       workbook.creator = 'Miftah Al Bahr';
@@ -627,7 +632,7 @@
       setAccountType(state.accountType);
       $('accountSubmit').textContent = t('createReset');
       $('cancelAccountEdit').classList.add('hidden');
-      await loadAccounts();
+      await loadAccounts(1);
     } catch (error) { $('accountError').textContent = error.message; }
   });
   $('cancelAccountEdit').addEventListener('click', () => {
@@ -656,7 +661,7 @@
       state.photoFiles.ticket = [];
       updatePhotoCount('ticket');
       $('ticketFormPanel').classList.add('hidden');
-      await loadTickets();
+      await loadTickets(1);
     } catch (error) { $('ticketError').textContent = error.message; }
     finally { button.disabled = false; }
   });
@@ -829,37 +834,38 @@
     }
   }
 
-  async function loadLoginActivity() {
+  async function loadLoginActivity(page = state.activityPage) {
     if (state.user?.role !== 'admin') return;
     $('activityError').textContent = '';
     $('activityRows').innerHTML = `<tr><td colspan="7">…</td></tr>`;
     try {
-      const data = await api('/api/admin/activity');
-      const rows = data.activity || [];
-      const grouped = new Map();
-      for (const item of rows) {
-        const key = `${item.user_type || 'unknown'}:${item.user_id || `${item.user_role}:${item.building}:${item.apartment}:${item.user_name}`}`;
-        if (!grouped.has(key)) grouped.set(key, []);
-        grouped.get(key).push(item);
-      }
-      const format = seconds => seconds ? new Date(seconds * 1000).toLocaleString(locale[state.lang]) : '—';
-      const locationFor = item => {
-        const countryName = item.country ? new Intl.DisplayNames([locale[state.lang]], {type:'region'}).of(item.country) : '';
-        return [item.city, countryName || item.country].filter(Boolean).join(', ') || t('unknownLocation');
-      };
-      const accounts = [...grouped.values()].map(history => {
-        history.sort((a,b) => Number(b.login_at)-Number(a.login_at));
-        return {latest:history[0],history,active:history.some(item=>Boolean(item.active)),lastSeen:Math.max(...history.map(item=>Number(item.last_seen_at)||0))};
-      });
-      $('activityRows').innerHTML = accounts.length ? accounts.map(({latest:item,history,active,lastSeen}) => {
-        const account = `${item.user_name || '—'}${item.building || item.apartment ? ` · ${item.building || ''}/${item.apartment || ''}` : ''}`;
-        const historyMarkup = history.map(session => `<li><strong>${escape(format(session.login_at))}</strong><span>${escape(locationFor(session))}</span><span>${escape(t(session.active ? 'active' : 'inactive'))}</span><small>${escape(t('lastActivity'))}: ${escape(format(session.last_seen_at))}</small></li>`).join('');
-        return `<tr><td>${escape(account)}</td><td>${escape(t(roleKeys[item.user_role] || 'role'))}</td><td>${escape(locationFor(item))}</td><td>${escape(format(item.login_at))}</td><td>${escape(format(lastSeen))}</td><td><span class="badge status-${active ? 'resolved' : 'open'}">${escape(t(active ? 'active' : 'inactive'))}</span></td><td><details class="activity-history"><summary>${escape(t('moreDetails'))} (${history.length})</summary><ol class="activity-history-list">${historyMarkup}</ol></details></td></tr>`;
-      }).join('') : `<tr><td colspan="7" class="muted">${escape(t('activityEmpty'))}</td></tr>`;
-    } catch (error) {
-      $('activityRows').innerHTML = '';
-      $('activityError').textContent = error.message;
-    }
+      const targetPage=Math.max(1,Number(page)||1),offset=(targetPage-1)*25,data=await api(`/api/admin/activity?grouped=1&limit=25&offset=${offset}`),rows=data.activity||[];
+      if(!rows.length&&targetPage>1&&(Number(data.total)||0)<=offset)return loadLoginActivity(targetPage-1);
+      state.activityPage=data.page||targetPage;
+      renderPagination('activityPagination',state.activityPage,Number(data.total)||0,nextPage=>loadLoginActivity(nextPage));
+      const format=seconds=>seconds?new Date(seconds*1000).toLocaleString(locale[state.lang]):'—';
+      const locationFor=item=>{const countryName=item.country?new Intl.DisplayNames([locale[state.lang]],{type:'region'}).of(item.country):'';return [item.city,countryName||item.country].filter(Boolean).join(', ')||t('unknownLocation')};
+      $('activityRows').innerHTML=rows.length?rows.map(item=>{
+        const account=`${item.user_name||'—'}${item.building||item.apartment?` · ${item.building||''}/${item.apartment||''}`:''}`;
+        return `<tr><td>${escape(account)}</td><td>${escape(t(roleKeys[item.user_role]||'role'))}</td><td>${escape(locationFor(item))}</td><td>${escape(format(item.login_at))}</td><td>${escape(format(item.last_seen_at))}</td><td><span class="badge status-${item.active?'resolved':'open'}">${escape(t(item.active?'active':'inactive'))}</span></td><td><details class="activity-history" data-user-type="${escape(item.user_type)}" data-user-id="${escape(item.user_id)}"><summary>${escape(t('moreDetails'))} (${Number(item.session_count)||0})</summary><div class="activity-history-content"><p class="muted">…</p></div></details></td></tr>`;
+      }).join(''):`<tr><td colspan="7" class="muted">${escape(t('activityEmpty'))}</td></tr>`;
+    } catch(error){$('activityRows').innerHTML='';$('activityError').textContent=error.message;}
+  }
+
+  async function loadActivityHistory(details,page=1) {
+    if(details.dataset.loading==='true')return;
+    details.dataset.loading='true';
+    const content=details.querySelector('.activity-history-content');
+    content.innerHTML='<p class="muted">…</p>';
+    try{
+      const targetPage=Math.max(1,Number(page)||1),params=new URLSearchParams({user_type:details.dataset.userType,user_id:details.dataset.userId,offset:String((targetPage-1)*25)}),data=await api(`/api/admin/activity?${params}`),rows=data.activity||[];
+      const format=seconds=>seconds?new Date(seconds*1000).toLocaleString(locale[state.lang]):'—';
+      const locationFor=item=>{const countryName=item.country?new Intl.DisplayNames([locale[state.lang]],{type:'region'}).of(item.country):'';return [item.city,countryName||item.country].filter(Boolean).join(', ')||t('unknownLocation')};
+      const history=rows.map(item=>`<li><strong>${escape(format(item.login_at))}</strong><span>${escape(locationFor(item))}</span><span>${escape(t(item.active?'active':'inactive'))}</span><small>${escape(t('lastActivity'))}: ${escape(format(item.last_seen_at))}</small></li>`).join(''),totalPages=Math.max(1,Math.ceil((Number(data.total)||0)/25));
+      content.innerHTML=`<ol class="activity-history-list">${history}</ol>${totalPages>1?`<div class="activity-history-pagination"><button class="button secondary" type="button" data-activity-page="${targetPage-1}" ${targetPage<=1?'disabled':''}>${escape(t('previousPage'))}</button><span>${escape(t('pageOf',{page:targetPage,total:totalPages}))}</span><button class="button secondary" type="button" data-activity-page="${targetPage+1}" ${targetPage>=totalPages?'disabled':''}>${escape(t('nextPage'))}</button></div>`:''}`;
+      details.dataset.loadedPage=String(targetPage);
+    }catch(error){content.innerHTML=`<p class="error">${escape(error.message)}</p>`;}
+    finally{details.dataset.loading='false';}
   }
 
   async function exportLoginActivity() {
@@ -994,7 +1000,9 @@
     const commentMap = new Map(), activityMap = new Map();
     for (const comment of data.comments) { if (!commentMap.has(comment.ticket_id)) commentMap.set(comment.ticket_id,[]); commentMap.get(comment.ticket_id).push(comment); }
     for (const item of data.activity) { if (!activityMap.has(item.ticket_id)) activityMap.set(item.ticket_id,[]); activityMap.get(item.ticket_id).push(item); }
-    $('dashboardRows').innerHTML = tickets.length ? tickets.map(ticket => {
+    state.dashboardPage=Math.min(state.dashboardPage,Math.max(1,Math.ceil(tickets.length/25)));
+    const dashboardPageTickets=tickets.slice((state.dashboardPage-1)*25,state.dashboardPage*25);
+    $('dashboardRows').innerHTML = tickets.length ? dashboardPageTickets.map(ticket => {
       const comments = commentMap.get(ticket.id)||[], activities = activityMap.get(ticket.id)||[];
       const people = new Map();
       for (const comment of comments) if (comment.author_name) people.set(comment.author_id||comment.author_name,`${comment.author_name} · ${t(roleKeys[comment.author_role]||'neighbor')}`);
@@ -1010,6 +1018,7 @@
       return `<tr class="${incidentAgeClass(ticket)}"><td><strong><span class="ticket-reference">${escape(ticketReference(ticket))}</span> ${escape(ticket.title)}</strong><small>${escape(t(categoryKeys[ticket.category]||'other'))} · ${escape(ticketLocation(ticket))}</small><small>${escape(ticket.description)}</small><details><summary>${escape(dt('activityDetails'))} (${history.length})</summary><p><b>${escape(dt('openedBy'))}:</b> ${escape(ticket.created_by_name)} · ${escape(dashboardDate(ticket.created_at))}</p><ol class="dashboard-timeline">${events||`<li>${escape(dt('noInterveners'))}</li>`}</ol><button class="button secondary" type="button" data-dashboard-ticket="${escape(ticket.id)}">${escape(dt('openTicket'))}</button></details></td><td>${escape(ticket.created_by_name)}<small>${escape(dashboardDate(ticket.created_at))}</small></td><td>${participants.length?participants.map(escape).join('<br>'):escape(dt('noInterveners'))}</td><td>${escape(review)}</td><td>${statusBadge(ticket)}</td></tr>`;
     }).join('') : `<tr><td colspan="5" class="muted">${escape(dt('noDashboardTickets'))}</td></tr>`;
     $('dashboardRows').querySelectorAll('[data-dashboard-ticket]').forEach(button=>button.addEventListener('click',()=>openTicket(button.dataset.dashboardTicket)));
+    renderPagination('dashboardPagination',state.dashboardPage,tickets.length,nextPage=>{state.dashboardPage=nextPage;renderDashboard()});
   }
 
   function dashboardActionLabel(item) {
@@ -1031,9 +1040,12 @@
   }
   document.querySelectorAll('[data-admin-view]').forEach(button=>button.addEventListener('click',()=>showAdminView(button.dataset.adminView)));
   $('dashboardRefresh').addEventListener('click',loadAdminDashboard);
+
+  $('activityRows').addEventListener('toggle',event=>{const details=event.target;if(details instanceof HTMLDetailsElement&&details.classList.contains('activity-history')&&details.open&&!details.dataset.loadedPage)loadActivityHistory(details,1);},true);
+  $('activityRows').addEventListener('click',event=>{const button=event.target.closest('[data-activity-page]');if(button){const details=button.closest('.activity-history');if(details)loadActivityHistory(details,Number(button.dataset.activityPage));}});
   $('activityRefresh').addEventListener('click',loadLoginActivity);
   $('activityExport').addEventListener('click',exportLoginActivity);
-  ['dashboardFrom','dashboardTo','dashboardBuilding','dashboardCategory','dashboardStatus'].forEach(id=>$(id).addEventListener('change',renderDashboard));
+  ['dashboardFrom','dashboardTo','dashboardBuilding','dashboardCategory','dashboardStatus'].forEach(id=>$(id).addEventListener('change',()=>{state.dashboardPage=1;renderDashboard()}));
 
 
   function renderStatusFilter() {
@@ -1106,11 +1118,24 @@
     finally { button.disabled = false; }
   });
 
-  async function loadTickets() {
+  function renderPagination(containerId,page,total,onPage) {
+    const container=$(containerId),totalPages=Math.max(1,Math.ceil((Number(total)||0)/25));
+    if(!container)return;
+    container.classList.toggle('hidden',totalPages<=1);
+    if(totalPages<=1){container.innerHTML='';return;}
+    container.innerHTML=`<button class="button secondary" type="button" data-page-step="-1" ${page<=1?'disabled':''}>${escape(t('previousPage'))}</button><span>${escape(t('pageOf',{page,total:totalPages}))}</span><button class="button secondary" type="button" data-page-step="1" ${page>=totalPages?'disabled':''}>${escape(t('nextPage'))}</button>`;
+    container.querySelectorAll('[data-page-step]').forEach(button=>button.addEventListener('click',()=>{if(!button.disabled)onPage(page+Number(button.dataset.pageStep))}));
+  }
+  async function loadTickets(page = state.ticketPage) {
     try {
-      const data = await api('/api/tickets');
+      const targetPage=Math.max(1,Number(page)||1),offset=(targetPage-1)*25,params=new URLSearchParams({limit:'25',offset:String(offset)});
+      if ($('statusFilter').value) params.set('status',$('statusFilter').value);
+      const data = await api(`/api/tickets?${params}`);
+      if (!(data.tickets||[]).length && targetPage>1 && (Number(data.total)||0)<=offset) return loadTickets(targetPage-1);
+      state.ticketPage=data.page||targetPage;
       state.tickets = data.tickets || [];
       renderTickets();
+      renderPagination('ticketPagination',state.ticketPage,Number(data.total)||0,nextPage=>loadTickets(nextPage));
       if (state.user?.role === 'admin' && state.adminView === 'dashboard') loadAdminDashboard();
     } catch (error) { $('ticketList').innerHTML = `<div class="notice">${escape(error.message)}</div>`; }
   }
@@ -1221,10 +1246,12 @@
     state.openTicketId = null;
   });
 
-  async function openTicket(id) {
+  async function openTicket(id,commentPage=1) {
     state.openTicketId = id;
     try {
-      const {ticket, comments, photos} = await api(`/api/tickets/${encodeURIComponent(id)}`);
+      const detailParams=new URLSearchParams({comment_offset:String((Math.max(1,Number(commentPage)||1)-1)*25)}),{ticket,comments,photos,comment_total,comment_page}=await api(`/api/tickets/${encodeURIComponent(id)}?${detailParams}`);
+      const lastCommentPage=Math.max(1,Math.ceil((Number(comment_total)||0)/25));
+      if(Number(comment_page)>lastCommentPage)return openTicket(id,lastCommentPage);
       if ($('photoLightbox').open) $('photoLightbox').close();
       const isStaff = ['technician','admin','quality','community'].includes(state.user.role);
       const canComment = isStaff || (state.user.role==='neighbor' && ticket.created_by_type==='neighbor' && ticket.created_by_id===state.user.id);
@@ -1241,10 +1268,11 @@
         <p class="detail-description">${escape(ticket.description)}</p>
         <div class="photo-grid">${photoMarkup(photos)}</div>
         <h3>${escape(t('exchanges'))}</h3>
-        <div>${comments.map(comment => `<article class="comment"><strong>${escape(comment.author_name)} · ${escape(t(roleKeys[comment.author_role] || 'neighbor'))}</strong><small> — ${new Date(comment.created_at).toLocaleString(locale[state.lang])}</small><p>${escape(comment.body)}</p><div class="photo-grid">${photoMarkup(comment.photos || [])}</div>${isAdmin?`<div class="admin-ticket-actions comment-admin-actions"><button class="button secondary" type="button" data-edit-comment="${escape(comment.id)}">${escape(t('editComment'))}</button><button class="button danger-button" type="button" data-delete-comment="${escape(comment.id)}">${escape(t('deleteComment'))}</button></div>`:''}</article>`).join('') || `<p class="muted">${escape(t('noComments'))}</p>`}</div>
+        <div id="ticketComments">${comments.map(comment => `<article class="comment"><strong>${escape(comment.author_name)} · ${escape(t(roleKeys[comment.author_role] || 'neighbor'))}</strong><small> — ${new Date(comment.created_at).toLocaleString(locale[state.lang])}</small><p>${escape(comment.body)}</p><div class="photo-grid">${photoMarkup(comment.photos || [])}</div>${isAdmin?`<div class="admin-ticket-actions comment-admin-actions"><button class="button secondary" type="button" data-edit-comment="${escape(comment.id)}">${escape(t('editComment'))}</button><button class="button danger-button" type="button" data-delete-comment="${escape(comment.id)}">${escape(t('deleteComment'))}</button></div>`:''}</article>`).join('') || `<p class="muted">${escape(t('noComments'))}</p>`}</div><div id="commentsPagination" class="pagination-controls hidden"></div>
         <p class="resolution-review"><strong>${escape(t('resolutionReview'))}:</strong> ${escape(t(resolutionReviewKey(ticket)))}</p>
         ${canComment ? `<form id="commentForm" class="actions"><textarea id="commentBody" maxlength="2000" placeholder="${escape(t('commentPlaceholder'))}"></textarea><div class="photo-picker comment-photo-picker"><button class="button secondary" type="button" data-photo-open="commentCamera">${escape(t('takePhoto'))}</button><button class="button secondary" type="button" data-photo-open="commentGallery">${escape(t('choosePhoto'))}</button><input id="commentCamera" class="photo-source" data-photo-key="comment" type="file" accept="image/*" capture="environment"><input id="commentGallery" class="photo-source" data-photo-key="comment" type="file" accept="image/*" multiple><small id="commentPhotoCount" class="photo-count"></small></div>${canSetStatus ? `<label class="status-action"><span>${escape(t('statusLabel'))}</span><select id="ticketStatus">${statusOptions(ticket,isAdmin)}</select></label>` : ''}<button class="button primary">${escape(t('saveUpdate'))}</button></form>` : ''}
         ${canReviewResolution && ticket.status==='resolved' ? `<section class="quality-review"><h3>${escape(t('resolutionReview'))}</h3><p>${escape(t(resolutionReviewKey(ticket)))}</p><form id="qualityReviewForm" class="actions"><textarea id="qualityReviewComment" maxlength="2000" placeholder="${escape(t('reviewCommentPlaceholder'))}"></textarea><button class="button primary" type="submit" name="decision" value="confirmed">${escape(t('confirmResolution'))}</button></form></section>` : ''}`;
+      renderPagination('commentsPagination',Number(comment_page)||1,Number(comment_total)||0,nextPage=>openTicket(id,nextPage));
       if (!$('detailDialog').open) $('detailDialog').showModal();
       loadPrivatePhotos();
       if (isAdmin) {
@@ -1308,9 +1336,11 @@
     } catch (error) { alert(error.message); }
   }
 
-  async function loadAccounts() {
+  async function loadAccounts(page = state.accountPage) {
     try {
-      const {accounts} = await api('/api/admin/accounts');
+      const targetPage=Math.max(1,Number(page)||1),data=await api(`/api/admin/accounts?offset=${(targetPage-1)*25}`),accounts=data.accounts||[];
+      state.accountPage=data.page||targetPage;
+      renderPagination('accountPagination',state.accountPage,Number(data.total)||0,nextPage=>loadAccounts(nextPage));
       $('accountList').innerHTML = accounts.map(account => {
         const type = account.type === 'neighbor' ? t(account.is_community ? 'community' : account.is_quality ? 'quality' : 'accountNeighbor') : t('accountStaff');
         const name = account.display_name || (account.type === 'neighbor' ? t('nameMissing') : `${account.building} / ${account.apartment}`);

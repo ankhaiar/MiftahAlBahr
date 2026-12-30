@@ -125,6 +125,7 @@ L’admin crée/met à jour des comptes voisins (immeuble, appartement, nom affi
 - Export incidents `.xlsx` formaté, feuilles d’incidents/interventions et vignettes photo.
 - Export comptes sans mot de passe.
 - Activité de connexion admin : vue regroupée par compte avec la connexion la plus récente et un détail dépliable des sessions, rôle, ville/pays estimés par Cloudflare et dates de connexion/activité ; pas d’adresse IP stockée. Les lignes de connexion sont purgées après 30 jours par le cron Worker.
+- Les listes interactives de signalements, comptes, connexions, commentaires et le tableau des incidents du dashboard sont paginés par 25 éléments. Les exports restent complets.
 
 ### 4.6 Installation et notifications
 

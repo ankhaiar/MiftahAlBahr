@@ -103,6 +103,7 @@
         <p class="muted" data-i18n="activityPrivacyNotice">Ville et pays estimés par Cloudflare ; aucune adresse IP n’est conservée. Historique gardé 30 jours.</p>
         <p id="activityError" class="error" role="alert"></p>
         <div class="dashboard-table-wrap"><table class="dashboard-table activity-table"><thead><tr><th data-i18n="account">Compte</th><th data-i18n="role">Rôle</th><th data-i18n="connectionLocation">Ville / pays</th><th data-i18n="lastConnection">Connexion</th><th data-i18n="lastActivity">Dernière activité</th><th data-i18n="connectionStatus">État</th><th data-i18n="connectionDetails">Détails</th></tr></thead><tbody id="activityRows"></tbody></table></div>
+        <div id="activityPagination" class="pagination-controls hidden"></div>
       </section>
 
       <section id="dashboardPanel" class="panel hidden" aria-labelledby="dashboardHeading">
@@ -123,6 +124,7 @@
           <article class="dashboard-chart"><h3 data-i18n="buildingDistribution">Incidents par immeuble</h3><div id="dashboardBuildings" class="chart-bars"></div></article>
         </div>
         <div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th data-i18n="incidentDetails">Incident</th><th data-i18n="openedBy">Ouvert par</th><th data-i18n="interveners">Intervenants</th><th data-i18n="resolutionConfirmer">Validation</th><th data-i18n="statusLabel">Statut</th></tr></thead><tbody id="dashboardRows"></tbody></table></div>
+        <div id="dashboardPagination" class="pagination-controls hidden"></div>
       </section>
 
       <section id="ticketFormPanel" class="panel hidden">
@@ -173,7 +175,7 @@
             <button id="cancelAccountEdit" class="button secondary hidden" type="button" data-i18n="cancelEdit">Annuler</button>
             <p id="accountError" class="error full" role="alert"></p>
           </form>
-          <div id="accountList"></div>
+          <div id="accountList"></div><div id="accountPagination" class="pagination-controls hidden"></div>
         </div>
       </section>
 
@@ -193,14 +195,14 @@
           </select>
         </div>
       </div>
-      <div id="ticketList" class="ticket-list"></div>
+      <div id="ticketList" class="ticket-list"></div><div id="ticketPagination" class="pagination-controls hidden"></div>
     </section>
   </main>
 
   <dialog id="detailDialog" class="dialog"><form method="dialog" class="dialog-close"><button class="icon" data-i18n-aria="close" aria-label="Fermer">×</button></form><div id="ticketDetail"></div></dialog>
   <dialog id="photoLightbox" class="photo-lightbox" data-i18n-aria="photoLightbox" aria-label="Photo agrandie"><button id="photoLightboxClose" class="photo-lightbox-close" type="button" data-i18n-aria="close" aria-label="Fermer">×</button><img id="photoLightboxImage" alt="Photo agrandie"></dialog>
   <script src="vendor/exceljs.min.js?v=4.4.0-miftah1" defer></script>
-  <script src="repairs.js?v=20261230-activity-group1" defer></script>
+  <script src="repairs.js?v=20261230-pagination25-1" defer></script>
   <script src="pwa-install.js?v=20261226-pwa1" defer></script>
 </body>
 </html>
