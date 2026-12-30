@@ -43,6 +43,9 @@
   };
 
 
+  Object.assign(messages.fr,{accountSearch:'Rechercher dans les comptes',accountSearchPlaceholder:'Nom, immeuble, appartement, téléphone, identifiant, rôle…',accountSearchEmpty:'Aucun compte ne correspond à cette recherche.'});
+  Object.assign(messages.en,{accountSearch:'Search accounts',accountSearchPlaceholder:'Name, building, apartment, phone, username, role…',accountSearchEmpty:'No accounts match this search.'});
+  Object.assign(messages.ar,{accountSearch:'البحث في الحسابات',accountSearchPlaceholder:'الاسم، العمارة، الشقة، الهاتف، اسم المستخدم، الدور…',accountSearchEmpty:'لا توجد حسابات تطابق هذا البحث.'});
   Object.assign(messages.fr,{previousPage:'Précédent',nextPage:'Suivant',pageOf:'Page {{page}} sur {{total}}'});
   Object.assign(messages.en,{previousPage:'Previous',nextPage:'Next',pageOf:'Page {{page}} of {{total}}'});
   Object.assign(messages.ar,{previousPage:'السابق',nextPage:'التالي',pageOf:'الصفحة {{page}} من {{total}}'});
@@ -618,6 +621,8 @@
     $('accountSecretHint').textContent = state.accountType === 'staff' ? t('staffPasswordHint') : t('sixChars');
   }
 
+  let accountSearchTimer=null;
+  $('accountSearch').addEventListener('input',()=>{clearTimeout(accountSearchTimer);accountSearchTimer=setTimeout(()=>loadAccounts(1),250)});
   $('accountForm').addEventListener('submit', async event => {
     event.preventDefault();
     $('accountError').textContent = '';
@@ -1338,7 +1343,7 @@
 
   async function loadAccounts(page = state.accountPage) {
     try {
-      const targetPage=Math.max(1,Number(page)||1),data=await api(`/api/admin/accounts?offset=${(targetPage-1)*25}`),accounts=data.accounts||[];
+      const targetPage=Math.max(1,Number(page)||1),params=new URLSearchParams({offset:String((targetPage-1)*25)}),query=$('accountSearch').value.trim();if(query)params.set('q',query);const data=await api(`/api/admin/accounts?${params}`),accounts=data.accounts||[];
       state.accountPage=data.page||targetPage;
       renderPagination('accountPagination',state.accountPage,Number(data.total)||0,nextPage=>loadAccounts(nextPage));
       $('accountList').innerHTML = accounts.map(account => {
@@ -1348,7 +1353,7 @@
         const location = account.type === 'neighbor' ? ` · ${escape(account.building)} / ${escape(account.apartment)}` : '';
         const phone = account.type === 'neighbor' && account.phone_number ? ` · ${escape(account.phone_number)}` : '';
         return `<div class="account-row${enabled ? '' : ' disabled-account'}"><span><b>${escape(name)}</b><small>${location}${phone} · ${escape(type)}${enabled ? '' : ` · ${escape(t('disabled'))}`}</small></span><span class="account-actions"><button type="button" data-edit-account="${escape(account.id)}">${escape(t('editAccount'))}</button><button data-account-id="${escape(account.id)}" data-type="${escape(account.type)}" data-enabled="${enabled}">${escape(t(enabled ? 'disable' : 'enable'))}</button></span></div>`;
-      }).join('') || `<p class="muted">${escape(t('emptyAccounts'))}</p>`;
+      }).join('') || `<p class="muted">${escape(t($('accountSearch').value.trim()?'accountSearchEmpty':'emptyAccounts'))}</p>`;
       document.querySelectorAll('[data-edit-account]').forEach(button => button.addEventListener('click', () => {
         const account = accounts.find(item => item.id === button.dataset.editAccount);
         if (!account) return;
