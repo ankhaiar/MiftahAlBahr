@@ -43,9 +43,9 @@
   };
 
 
-  Object.assign(messages.fr,{accountSearch:'Rechercher dans les comptes',accountSearchPlaceholder:'Nom, immeuble, appartement, téléphone, identifiant, rôle…',accountSearchEmpty:'Aucun compte ne correspond à cette recherche.'});
-  Object.assign(messages.en,{accountSearch:'Search accounts',accountSearchPlaceholder:'Name, building, apartment, phone, username, role…',accountSearchEmpty:'No accounts match this search.'});
-  Object.assign(messages.ar,{accountSearch:'البحث في الحسابات',accountSearchPlaceholder:'الاسم، العمارة، الشقة، الهاتف، اسم المستخدم، الدور…',accountSearchEmpty:'لا توجد حسابات تطابق هذا البحث.'});
+  Object.assign(messages.fr,{accountSearch:'Rechercher dans les comptes',searchAction:'Rechercher',accountSearchPlaceholder:'Nom, immeuble, appartement, téléphone, identifiant, rôle…',accountSearchEmpty:'Aucun compte ne correspond à cette recherche.'});
+  Object.assign(messages.en,{accountSearch:'Search accounts',searchAction:'Search',accountSearchPlaceholder:'Name, building, apartment, phone, username, role…',accountSearchEmpty:'No accounts match this search.'});
+  Object.assign(messages.ar,{accountSearch:'البحث في الحسابات',searchAction:'بحث',accountSearchPlaceholder:'الاسم، العمارة، الشقة، الهاتف، اسم المستخدم، الدور…',accountSearchEmpty:'لا توجد حسابات تطابق هذا البحث.'});
   Object.assign(messages.fr,{previousPage:'Précédent',nextPage:'Suivant',pageOf:'Page {{page}} sur {{total}}'});
   Object.assign(messages.en,{previousPage:'Previous',nextPage:'Next',pageOf:'Page {{page}} of {{total}}'});
   Object.assign(messages.ar,{previousPage:'السابق',nextPage:'التالي',pageOf:'الصفحة {{page}} من {{total}}'});
@@ -623,6 +623,8 @@
 
   let accountSearchTimer=null;
   $('accountSearch').addEventListener('input',()=>{clearTimeout(accountSearchTimer);accountSearchTimer=setTimeout(()=>loadAccounts(1),250)});
+  $('accountSearchButton').addEventListener('click',()=>{clearTimeout(accountSearchTimer);loadAccounts(1)});
+  $('accountSearch').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();clearTimeout(accountSearchTimer);loadAccounts(1)}});
   $('accountForm').addEventListener('submit', async event => {
     event.preventDefault();
     $('accountError').textContent = '';
