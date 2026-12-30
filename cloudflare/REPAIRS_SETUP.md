@@ -24,4 +24,4 @@ Les variables `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDINARY_CLOUD
 - L’onglet Tableau de bord est réservé à l’admin. Il agrège les signalements, affiche des indicateurs et graphiques filtrables, et conserve les noms des déclarants, intervenants et personnes ayant examiné la résolution ainsi que l’historique des actions. Son API exige une session admin.
 - Photos limitées à 4 par envoi, 1600 px et 350 Ko chacune. Elles ne sont pas livrées par URL publique permanente; le Worker vérifie l’accès au ticket et relaie un téléchargement Cloudinary privé.
 - L’administrateur peut importer une image WebP compressée (350 Ko maximum) pour une rubrique d’accueil. Ces images de rubrique sont publiques pour pouvoir s’afficher sur la page d’accueil; les photos d’incidents restent privées et protégées par le Worker.
-- L’application ne conserve pas de numéro de téléphone et n’envoie aucun SMS/WhatsApp.
+- Le téléphone est visible à l’admin dans la gestion des comptes et à l’admin/technicien dans le détail du signalement concerné. Aucun SMS ou WhatsApp automatique n’est envoyé.

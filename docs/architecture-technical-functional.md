@@ -65,7 +65,7 @@ flowchart TD
 | Community | Immeuble + appartement + code, compte résident avec service `community` | Tous les tickets | Même capacité d’intervention et d’examen de résolution que Qualité | Même limite de réouverture et de gestion des comptes. |
 | Admin | Identifiant + mot de passe | Tous les tickets | Gérer les comptes ; créer, modifier et supprimer tickets ; modifier/supprimer commentaires ; exporter ; dashboard ; rouvrir un ticket résolu | Le mot de passe d’équipe a un minimum de 12 caractères dans l’API. |
 
-Le numéro de téléphone du voisin est stocké dans D1 et retourné uniquement par l’API de gestion des comptes réservée à l’admin. Le code d’accès est stocké sous forme de sel et de dérivé PBKDF2, pas en clair. Il n’y a pas d’envoi SMS ou WhatsApp intégré.
+Le numéro de téléphone du voisin est stocké dans D1. Il est retourné à l’admin dans la gestion des comptes et à l’admin/technicien dans le détail d’un incident créé par ce voisin. Les autres profils ne reçoivent pas le numéro par l’API. Le code d’accès est stocké sous forme de sel et de dérivé PBKDF2, pas en clair. Il n’y a pas d’envoi SMS ou WhatsApp intégré.
 
 ## 4. Parcours fonctionnels
 
@@ -255,6 +255,6 @@ Le déploiement statique ne remplace pas celui du Worker API. Le déploiement de
 1. Garder les copies `cloudflare/repairs-site/` synchronisées avec les pages racine si cette cible est utilisée.
 2. Vérifier la version du Worker réellement déployée avant de diagnostiquer une différence avec le code `main`.
 3. Configurer la migration `repair-push-subscriptions.sql` et les secrets VAPID avant d’attendre des notifications réelles.
-4. Le téléphone voisin est privé côté API d’administration ; aucun routage WhatsApp automatique n’est implémenté.
+4. Le téléphone voisin est réservé à l’admin dans la gestion des comptes et à l’admin/technicien dans le détail des signalements concernés ; aucun routage WhatsApp automatique n’est implémenté.
 5. Maintenir une politique explicite de sauvegarde D1, de conservation des tickets/photos et de restauration Cloudinary.
 6. Le vote est un module distinct, encore à valider et à déployer explicitement ; le portail repairs ne dépend pas de lui.
